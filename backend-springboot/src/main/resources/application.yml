@@ -1,0 +1,83 @@
+server:
+  port: 3001
+  error:
+    include-message: always
+    include-binding-errors: always
+
+spring:
+  application:
+    name: BlackJack Bot Detection
+  
+  # Database Configuration (Supabase PostgreSQL)
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/blackjack_bot_detection}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    
+  # Security
+  security:
+    jwt:
+      secret: ${JWT_SECRET:your-256-bit-secret-key-here-change-in-production}
+      expiration: ${JWT_EXPIRATION:86400000}  # 24 hours in milliseconds
+
+# Blockchain Configuration
+blockchain:
+  rpc-url: ${BLOCKCHAIN_RPC_URL:https://sepolia.infura.io/v3/2758fd4e9f4640e2b22cddb3d671ba2e}
+  contract-address: ${BLOCKCHAIN_CONTRACT_ADDRESS:0x0000000000000000000000000000000000000000}
+  chain-id: ${BLOCKCHAIN_CHAIN_ID:11155111}
+
+# Pyth Network Configuration
+pyth:
+  hermes-endpoint: ${PYTH_HERMES_ENDPOINT:https://hermes.pyth.network}
+  price-ids:
+    eth-usd: ${PYTH_PRICE_IDS_ETH_USD:0xff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace}
+    btc-usd: ${PYTH_PRICE_IDS_BTC_USD:0xe62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43}
+
+# Bot Detection Configuration
+bot-detection:
+  good-bot-min-score: ${BOT_DETECTION_GOOD_BOT_MIN_SCORE:60}
+  bad-bot-min-score: ${BOT_DETECTION_BAD_BOT_MIN_SCORE:80}
+  liquidity-threshold: ${BOT_DETECTION_LIQUIDITY_THRESHOLD:1000}
+  fast-reaction-threshold: ${BOT_DETECTION_FAST_REACTION_THRESHOLD:1.0}
+
+# CORS Configuration
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  allowed-methods: ${CORS_ALLOWED_METHODS:GET,POST,PUT,DELETE,OPTIONS}
+  allowed-headers: ${CORS_ALLOWED_HEADERS:*}
+  allow-credentials: ${CORS_ALLOW_CREDENTIALS:true}
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.blackjack.botdetection: DEBUG
+    org.springframework.web: DEBUG
+    org.hibernate: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/bot-detection.log
+    max-size: 10MB
+    max-history: 30
+
+# Management & Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
