@@ -1,0 +1,103 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './contexts/AuthContext';
+import PaymentPage from './pages/PaymentPage';
+import ProtectedRoute from './components/ProtectedRoute';
+import CoverPage from './pages/CoverPage';
+import AdminDashboard from './pages/AdminDashboard';
+import Header from './components/Header';
+import ProfilePage from './pages/ProfilePage';
+import SettingsPage from './pages/SettingsPage';
+import MainLayout from './layouts/MainLayout';
+import DashboardOverview from './pages/DashboardOverview';
+import LiveFeedPage from './pages/LiveFeedPage';
+import DetectedBotsPage from './pages/DetectedBotsPage';
+import ScannerPage from './pages/ScannerPage';
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          {/* Public routes with Header */}
+          <Route path="/" element={<><Header /><CoverPage /></>} />
+          <Route path="/cover" element={<><Header /><CoverPage /></>} />
+          <Route path="/payment" element={<><Header /><PaymentPage /></>} />
+          
+          {/* Protected routes with MainLayout (includes Sidebar) */}
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <MainLayout>
+                  <DashboardOverview />
+                </MainLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/live-feed"
+            element={
+              <ProtectedRoute>
+                <MainLayout>
+                  <LiveFeedPage />
+                </MainLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/detected-bots"
+            element={
+              <ProtectedRoute>
+                <MainLayout>
+                  <DetectedBotsPage />
+                </MainLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/scanner"
+            element={
+              <ProtectedRoute>
+                <MainLayout>
+                  <ScannerPage />
+                </MainLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <ProtectedRoute>
+                <MainLayout>
+                  <SettingsPage />
+                </MainLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <MainLayout>
+                  <ProfilePage />
+                </MainLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute adminOnly>
+                <MainLayout>
+                  <AdminDashboard />
+                </MainLayout>
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
+
+export default App;
