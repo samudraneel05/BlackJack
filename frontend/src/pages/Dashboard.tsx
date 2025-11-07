@@ -15,7 +15,7 @@ export default function Dashboard() {
 
   const handleDisconnect = () => {
     disconnectWallet();
-    navigate('/payment');
+    navigate('/connect-wallet');
   };
 
   const formatAddress = (address: string) => {

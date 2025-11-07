@@ -1,7 +1,5 @@
-import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { isSupabaseEnabled } from '../lib/supabase';
 import { Loader2 } from 'lucide-react';
 
 interface ProtectedRouteProps {
@@ -9,8 +7,8 @@ interface ProtectedRouteProps {
   adminOnly?: boolean;
 }
 
-export default function ProtectedRoute({ children, adminOnly = false }: ProtectedRouteProps) {
-  const { walletAddress, hasActiveSubscription, isLoading } = useAuth();
+export default function ProtectedRoute({ children }: ProtectedRouteProps) {
+  const { walletAddress, isLoading } = useAuth();
 
   if (isLoading) {
     return (
@@ -23,16 +21,9 @@ export default function ProtectedRoute({ children, adminOnly = false }: Protecte
     );
   }
 
-  // If Supabase is disabled, allow access with just wallet connection (dev mode)
-  if (!isSupabaseEnabled) {
-    // For development without Supabase, allow direct access
-    // In production, you'd want stricter checks
-    return <>{children}</>;
-  }
-
-  // If Supabase is enabled, check subscription
-  if (!hasActiveSubscription && !walletAddress) {
-    return <Navigate to="/payment" replace />;
+  // Check if wallet is connected - if not, redirect to connect wallet page
+  if (!walletAddress) {
+    return <Navigate to="/connect-wallet" replace />;
   }
 
   return <>{children}</>;

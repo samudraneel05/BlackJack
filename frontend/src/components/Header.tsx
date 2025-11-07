@@ -11,7 +11,7 @@ const Header: FC = () => {
         <Link to="/dashboard" className="text-gray-300 hover:text-cyan-400 font-medium">Dashboard</Link>
         <Link to="/profile" className="text-gray-300 hover:text-cyan-400 font-medium">Profile</Link>
         <Link to="/settings" className="text-gray-300 hover:text-cyan-400 font-medium">Settings</Link>
-        <Link to="/payment" className="text-gray-300 hover:text-cyan-400 font-medium">Pricing</Link>
+        <Link to="/connect-wallet" className="text-gray-300 hover:text-cyan-400 font-medium">Connect Wallet</Link>
       </nav>
     </header>
   );

@@ -27,7 +27,14 @@ const DashboardOverview: FC = () => {
         if (response.ok) {
           const data = await response.json();
           // Map API data to stats if available
-          setStats(data);
+          if (data.success && data.stats) {
+            setStats({
+              totalScanned: data.stats.totalFlaggedUsers || 0,
+              botsDetected: (data.stats.totalGoodBots || 0) + (data.stats.totalBadBots || 0),
+              badBots: data.stats.totalBadBots || 0,
+              goodBots: data.stats.totalGoodBots || 0,
+            });
+          }
         }
       } catch (error) {
         console.error('Error fetching stats:', error);
@@ -67,18 +74,30 @@ const DashboardOverview: FC = () => {
     return () => clearInterval(interval);
   }, []);
 
-  const StatCard = ({ icon, label, value, sublabel, color }: any) => (
-    <div className="bg-slate-800/40 backdrop-blur border border-slate-700 rounded-xl p-6 hover:border-cyan-500/50 transition-all">
-      <div className="flex items-center justify-between mb-4">
-        <div className={`p-3 rounded-lg bg-${color}-500/10`}>
-          {icon}
+  const StatCard = ({ icon, label, value, sublabel, color }: any) => {
+    const colorClasses: Record<string, string> = {
+      blue: 'bg-blue-500/10',
+      purple: 'bg-purple-500/10',
+      red: 'bg-red-500/10',
+      green: 'bg-green-500/10',
+    };
+
+    // Handle undefined or null values
+    const displayValue = value !== undefined && value !== null ? value : 0;
+
+    return (
+      <div className="bg-slate-800/40 backdrop-blur border border-slate-700 rounded-xl p-6 hover:border-cyan-500/50 transition-all">
+        <div className="flex items-center justify-between mb-4">
+          <div className={`p-3 rounded-lg ${colorClasses[color] || 'bg-slate-500/10'}`}>
+            {icon}
+          </div>
         </div>
+        <h3 className="text-3xl font-bold text-white mb-1">{displayValue.toLocaleString()}</h3>
+        <p className="text-slate-400 text-sm">{label}</p>
+        {sublabel && <p className="text-xs text-slate-500 mt-1">{sublabel}</p>}
       </div>
-      <h3 className="text-3xl font-bold text-white mb-1">{value.toLocaleString()}</h3>
-      <p className="text-slate-400 text-sm">{label}</p>
-      {sublabel && <p className="text-xs text-slate-500 mt-1">{sublabel}</p>}
-    </div>
-  );
+    );
+  };
 
   const formatAddress = (addr: string) => {
     return `${addr.slice(0, 6)}...${addr.slice(-4)}`;

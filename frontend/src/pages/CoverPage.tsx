@@ -1,6 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function CoverPage() {
+  const navigate = useNavigate();
+  const { walletAddress } = useAuth();
   const [mounted, setMounted] = useState(false);
   const [activeFeature, setActiveFeature] = useState(0);
 
@@ -26,6 +30,19 @@ export default function CoverPage() {
     { value: "95.8%", label: "Accuracy Rate" },
     { value: "24/7", label: "Monitoring" }
   ];
+
+  const handleEnterDashboard = () => {
+    // Check if wallet is already connected, if yes go to dashboard, otherwise go to connect wallet
+    if (walletAddress) {
+      navigate('/dashboard');
+    } else {
+      navigate('/connect-wallet');
+    }
+  };
+
+  const handleViewPricing = () => {
+    navigate('/connect-wallet');
+  };
 
   return (
     <div className="min-h-screen bg-[#0a1628] text-white overflow-hidden relative">
@@ -105,25 +122,25 @@ export default function CoverPage() {
 
           {/* CTA Buttons */}
           <div className={`flex flex-col sm:flex-row gap-4 items-center justify-center transition-all duration-1000 delay-1000 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-            <a 
-              href="/dashboard" 
+            <button 
+              onClick={handleEnterDashboard}
               className="group px-8 py-4 bg-[#14b8a6] rounded-xl font-semibold text-base text-white transition-all hover:bg-[#0d9488] flex items-center gap-2"
             >
               Enter Dashboard
               <svg className="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
               </svg>
-            </a>
+            </button>
             
-            <a 
-              href="/payment" 
+            <button 
+              onClick={handleViewPricing}
               className="group px-8 py-4 bg-[#1a2942] border border-[#2a3f5f] rounded-xl font-semibold text-base text-gray-300 transition-all hover:border-[#14b8a6] hover:text-white flex items-center gap-2"
             >
-              View Pricing
+              Connect Wallet
               <svg className="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
               </svg>
-            </a>
+            </button>
           </div>
 
           {/* Tech Stack */}
