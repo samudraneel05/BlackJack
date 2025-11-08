@@ -1,5 +1,5 @@
 import { FC, useEffect, useState } from 'react';
-import { Activity, Shield, AlertTriangle, Users, TrendingUp } from 'lucide-react';
+import { Activity, Shield, AlertTriangle, Users, TrendingUp, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 interface StatsData {
@@ -18,6 +18,8 @@ const DashboardOverview: FC = () => {
   });
   const [recentDetections, setRecentDetections] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -28,12 +30,18 @@ const DashboardOverview: FC = () => {
           const data = await response.json();
           // Map API data to stats if available
           if (data.success && data.stats) {
+            const goodBots = data.stats.totalGoodBots || 0;
+            const badBots = data.stats.totalBadBots || 0;
+            const totalScanned = data.stats.totalFlaggedUsers || 0;
+            const botsDetected = goodBots + badBots;
+            
             setStats({
-              totalScanned: data.stats.totalFlaggedUsers || 0,
-              botsDetected: (data.stats.totalGoodBots || 0) + (data.stats.totalBadBots || 0),
-              badBots: data.stats.totalBadBots || 0,
-              goodBots: data.stats.totalGoodBots || 0,
+              totalScanned: totalScanned,
+              botsDetected: botsDetected,
+              badBots: badBots,
+              goodBots: goodBots,
             });
+            setLastUpdated(new Date());
           }
         }
       } catch (error) {
@@ -59,17 +67,20 @@ const DashboardOverview: FC = () => {
         console.error('Error fetching detections:', error);
       } finally {
         setLoading(false);
+        setRefreshing(false);
       }
     };
 
-    fetchStats();
-    fetchRecentDetections();
+    const fetchData = async () => {
+      await Promise.all([fetchStats(), fetchRecentDetections()]);
+    };
+
+    fetchData();
     
-    // Refresh every 30 seconds
+    // Refresh every 10 seconds for real-time updates
     const interval = setInterval(() => {
-      fetchStats();
-      fetchRecentDetections();
-    }, 30000);
+      fetchData();
+    }, 10000);
 
     return () => clearInterval(interval);
   }, []);
@@ -99,27 +110,72 @@ const DashboardOverview: FC = () => {
     );
   };
 
-  const formatAddress = (addr: string) => {
-    return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
+  const handleManualRefresh = async () => {
+    setRefreshing(true);
+    try {
+      const apiUrl = import.meta.env.VITE_API_URL || '';
+      
+      const [statsResponse, goodBotsResponse, badBotsResponse] = await Promise.all([
+        fetch(`${apiUrl}/api/analytics/stats`).then(r => r.json()),
+        fetch(`${apiUrl}/api/analytics/bots/good`).then(r => r.json()),
+        fetch(`${apiUrl}/api/analytics/bots/bad`).then(r => r.json()),
+      ]);
+      
+      if (statsResponse.success && statsResponse.stats) {
+        const goodBots = statsResponse.stats.totalGoodBots || 0;
+        const badBots = statsResponse.stats.totalBadBots || 0;
+        const totalScanned = statsResponse.stats.totalFlaggedUsers || 0;
+        const botsDetected = goodBots + badBots;
+        
+        setStats({
+          totalScanned: totalScanned,
+          botsDetected: botsDetected,
+          badBots: badBots,
+          goodBots: goodBots,
+        });
+      }
+      
+      const allBots = [
+        ...(goodBotsResponse.bots || []).slice(0, 3),
+        ...(badBotsResponse.bots || []).slice(0, 2),
+      ].sort((a, b) => b.detectedAt - a.detectedAt);
+      
+      setRecentDetections(allBots.slice(0, 5));
+      setLastUpdated(new Date());
+    } catch (error) {
+      console.error('Error refreshing data:', error);
+    } finally {
+      setRefreshing(false);
+    }
   };
 
-  const formatTime = (timestamp: number) => {
-    const date = new Date(timestamp);
-    return date.toLocaleString('en-US', { 
-      month: 'short',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true
-    });
+  const formatAddress = (addr: string) => {
+    return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
   };
 
   return (
     <div className="p-8 space-y-8">
       {/* Page Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-white mb-2">Bot Detection Dashboard</h1>
-        <p className="text-slate-400">Real-time monitoring and classification of blockchain traders</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-white mb-2">Bot Detection Dashboard</h1>
+          <p className="text-slate-400">Real-time monitoring and classification of blockchain traders</p>
+          {lastUpdated && (
+            <p className="text-xs text-slate-500 mt-1">
+              Last updated: {lastUpdated.toLocaleTimeString()}
+            </p>
+          )}
+        </div>
+        <button
+          onClick={handleManualRefresh}
+          disabled={refreshing}
+          className="flex items-center gap-2 px-4 py-2 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/20 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <RefreshCw className={`w-4 h-4 text-cyan-400 ${refreshing ? 'animate-spin' : ''}`} />
+          <span className="text-cyan-400 text-sm font-medium">
+            {refreshing ? 'Refreshing...' : 'Refresh'}
+          </span>
+        </button>
       </div>
 
       {/* Stats Grid */}
@@ -128,21 +184,21 @@ const DashboardOverview: FC = () => {
           icon={<Users className="w-6 h-6 text-blue-400" />}
           label="Total Scanned"
           value={stats.totalScanned}
-          sublabel="189 in last 24h"
+          sublabel="All analyzed wallets"
           color="blue"
         />
         <StatCard
           icon={<Activity className="w-6 h-6 text-purple-400" />}
           label="Bots Detected"
           value={stats.botsDetected}
-          sublabel="189 in last 24h"
+          sublabel={`${stats.goodBots} good + ${stats.badBots} bad`}
           color="purple"
         />
         <StatCard
           icon={<AlertTriangle className="w-6 h-6 text-red-400" />}
           label="Bad Bots"
           value={stats.badBots}
-          sublabel="458 flagged"
+          sublabel="Manipulative & front-running"
           color="red"
         />
         <StatCard

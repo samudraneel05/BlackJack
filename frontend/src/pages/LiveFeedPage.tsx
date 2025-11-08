@@ -1,5 +1,5 @@
 import { FC, useEffect, useState } from 'react';
-import { Activity, Pause, Play, Clock, TrendingUp } from 'lucide-react';
+import { Activity, Clock, TrendingUp } from 'lucide-react';
 
 interface TradeData {
   id: string;
@@ -14,7 +14,7 @@ interface TradeData {
 
 const LiveFeedPage: FC = () => {
   const [trades, setTrades] = useState<TradeData[]>([]);
-  const [isPaused, setIsPaused] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'flagged' | 'suspicious'>('all');
   const [stats, setStats] = useState({
     totalTrades: 0,
@@ -61,8 +61,10 @@ const LiveFeedPage: FC = () => {
           badBots: data.bots.filter((b: any) => b.category === 'BAD_BOT').length,
         });
       }
+      setLoading(false);
     } catch (error) {
       console.error('Error fetching bot data:', error);
+      setLoading(false);
     }
   };
 
@@ -70,15 +72,13 @@ const LiveFeedPage: FC = () => {
     // Initial fetch
     fetchBots();
 
-    // Poll for updates every 5 seconds if not paused
-    if (!isPaused) {
-      const interval = setInterval(() => {
-        fetchBots();
-      }, 5000);
+    // Poll for updates every 2 seconds (faster refresh)
+    const interval = setInterval(() => {
+      fetchBots();
+    }, 2000);
 
-      return () => clearInterval(interval);
-    }
-  }, [isPaused]);
+    return () => clearInterval(interval);
+  }, []);
 
   const filteredTrades = trades.filter(trade => {
     if (filter === 'all') return true;
@@ -116,28 +116,6 @@ const LiveFeedPage: FC = () => {
             <span className="text-xs ml-2">Updated: {lastUpdate.toLocaleTimeString()}</span>
           </p>
         </div>
-
-        {/* Pause Button */}
-        <button
-          onClick={() => setIsPaused(!isPaused)}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
-            isPaused
-              ? 'bg-green-500/20 text-green-400 border border-green-500/50'
-              : 'bg-red-500/20 text-red-400 border border-red-500/50'
-          }`}
-        >
-          {isPaused ? (
-            <>
-              <Play className="w-4 h-4" />
-              Resume
-            </>
-          ) : (
-            <>
-              <Pause className="w-4 h-4" />
-              Pause
-            </>
-          )}
-        </button>
       </div>
 
       {/* Stats Bar */}
@@ -225,7 +203,7 @@ const LiveFeedPage: FC = () => {
             <Activity className="w-5 h-5 text-cyan-400" />
           </div>
           <p className="text-cyan-400 text-sm font-medium">
-            Live feed active • Updates every few seconds
+            Live feed active • Updates every 2 seconds
           </p>
         </div>
       </div>
@@ -233,7 +211,13 @@ const LiveFeedPage: FC = () => {
       {/* Trade Feed */}
       <div className="bg-slate-800/40 backdrop-blur border border-slate-700 rounded-xl overflow-hidden">
         <div className="max-h-[600px] overflow-y-auto">
-          {filteredTrades.length === 0 ? (
+          {loading ? (
+            <div className="text-center py-12 text-slate-400">
+              <Activity className="w-12 h-12 mx-auto mb-4 opacity-50 animate-pulse" />
+              <p>Loading wallet data...</p>
+              <p className="text-xs mt-2">Fetching from backend...</p>
+            </div>
+          ) : filteredTrades.length === 0 ? (
             <div className="text-center py-12 text-slate-400">
               <Activity className="w-12 h-12 mx-auto mb-4 opacity-50" />
               <p>Waiting for wallet data...</p>
