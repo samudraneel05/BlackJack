@@ -42,10 +42,11 @@ const CommandCenter: FC = () => {
       if (statsResponse.ok) {
         const data = await statsResponse.json();
         if (data.success && data.stats) {
+          // Backend now returns totalScanned and botsDetected directly
+          const totalScanned = data.stats.totalScanned || 0;
+          const botsDetected = data.stats.botsDetected || 0;
           const goodBots = data.stats.totalGoodBots || 0;
           const badBots = data.stats.totalBadBots || 0;
-          const totalScanned = data.stats.totalFlaggedUsers || 0;
-          const botsDetected = goodBots + badBots;
           
           setStats({
             totalScanned: totalScanned,
@@ -229,7 +230,7 @@ const CommandCenter: FC = () => {
 
       {/* Main Content */}
       <main className="relative z-10 w-full px-8 py-8">
-        <BentoGrid className="lg:grid-rows-4 auto-rows-[18rem]">
+        <BentoGrid className="lg:grid-rows-5 auto-rows-[18rem]">
           {/* Hero Stats - Row 1 */}
           <BentoCard
             name="Total Scanned"
@@ -356,7 +357,7 @@ const CommandCenter: FC = () => {
             className="lg:col-start-3 lg:col-end-4 lg:row-start-3 lg:row-end-4"
           />
 
-          {/* Activity Feed - Full width */}
+          {/* Activity Feed - Full width, double height */}
           <BentoCard
             name="Live Activity Feed"
             Icon={Activity}
@@ -368,7 +369,7 @@ const CommandCenter: FC = () => {
             }
             href="/live-feed"
             cta="View Full Feed"
-            className="lg:col-start-1 lg:col-end-4 lg:row-start-4 lg:row-end-5"
+            className="lg:col-start-1 lg:col-end-4 lg:row-start-4 lg:row-end-6"
           />
         </BentoGrid>
       </main>

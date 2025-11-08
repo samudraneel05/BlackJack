@@ -32,10 +32,11 @@ const DashboardOverview: FC = () => {
           const data = await response.json();
           // Map API data to stats if available
           if (data.success && data.stats) {
+            // Backend now returns totalScanned and botsDetected directly
+            const totalScanned = data.stats.totalScanned || 0;
+            const botsDetected = data.stats.botsDetected || 0;
             const goodBots = data.stats.totalGoodBots || 0;
             const badBots = data.stats.totalBadBots || 0;
-            const totalScanned = data.stats.totalFlaggedUsers || 0;
-            const botsDetected = goodBots + badBots;
             
             setStats({
               totalScanned: totalScanned,
@@ -120,10 +121,11 @@ const DashboardOverview: FC = () => {
       ]);
       
       if (statsResponse.success && statsResponse.stats) {
+        // Backend now returns totalScanned and botsDetected directly
+        const totalScanned = statsResponse.stats.totalScanned || 0;
+        const botsDetected = statsResponse.stats.botsDetected || 0;
         const goodBots = statsResponse.stats.totalGoodBots || 0;
         const badBots = statsResponse.stats.totalBadBots || 0;
-        const totalScanned = statsResponse.stats.totalFlaggedUsers || 0;
-        const botsDetected = goodBots + badBots;
         
         setStats({
           totalScanned: totalScanned,

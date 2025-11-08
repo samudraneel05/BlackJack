@@ -272,8 +272,15 @@ public class AnalyticsController {
             List<DetectedBot> goodBots = botDetectionService.getGoodBots();
             List<DetectedBot> badBots = botDetectionService.getBadBots();
             List<UserAnalyticsResponse> flaggedUsers = userAnalyticsService.getFlaggedUsers();
+            
+            // Total scanned should be the total number of all detected wallets
+            List<DetectedBot> allDetectedWallets = botDetectionService.getAllDetectedWallets(Integer.MAX_VALUE);
+            int totalScanned = allDetectedWallets.size();
+            int botsDetected = goodBots.size() + badBots.size();
 
             Map<String, Object> stats = new HashMap<>();
+            stats.put("totalScanned", totalScanned);
+            stats.put("botsDetected", botsDetected);
             stats.put("totalGoodBots", goodBots.size());
             stats.put("totalBadBots", badBots.size());
             stats.put("totalFlaggedUsers", flaggedUsers.size());
