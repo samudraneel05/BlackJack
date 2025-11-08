@@ -13,6 +13,9 @@ export default defineConfig({
   optimizeDeps: {
     include: ['lucide-react'],
   },
+  define: {
+    global: 'globalThis',
+  },
   server: {
     proxy: {
       '/api': 'http://localhost:3001',

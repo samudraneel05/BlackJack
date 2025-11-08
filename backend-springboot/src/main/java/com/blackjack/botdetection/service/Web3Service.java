@@ -25,7 +25,6 @@ import org.web3j.protocol.core.methods.response.TransactionReceipt;
 import org.web3j.protocol.core.methods.response.Web3ClientVersion;
 import org.web3j.protocol.http.HttpService;
 
-import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -45,17 +44,64 @@ public class Web3Service {
     private Long chainId;
 
     private Web3j web3j;
+    private boolean connectionSuccessful = false;
+    private boolean initialized = false;
 
-    @PostConstruct
-    public void init() {
-        log.info("Initializing Web3j with RPC URL: {}", rpcUrl);
-        this.web3j = Web3j.build(new HttpService(rpcUrl));
+    private void ensureInitialized() {
+        if (initialized) {
+            return;
+        }
         
-        try {
-            Web3ClientVersion version = web3j.web3ClientVersion().send();
-            log.info("Connected to Ethereum node: {}", version.getWeb3ClientVersion());
-        } catch (IOException e) {
-            log.error("Failed to connect to Ethereum node", e);
+        synchronized (this) {
+            if (initialized) {
+                return;
+            }
+            
+            log.info("Initializing Web3j with RPC URL: {}", rpcUrl);
+            
+            // Ensure web3j is never null and initialization never throws exceptions
+            try {
+                // First try to create with provided RPC URL
+                if (rpcUrl != null && !rpcUrl.isEmpty()) {
+                    this.web3j = Web3j.build(new HttpService(rpcUrl));
+                    
+                    // Test connection
+                    try {
+                        Web3ClientVersion version = web3j.web3ClientVersion().send();
+                        log.info("✅ Connected to Ethereum node: {}", version.getWeb3ClientVersion());
+                        connectionSuccessful = true;
+                        initialized = true;
+                        return; // Success, exit early
+                    } catch (Exception connectException) {
+                        log.warn("⚠️  Failed to connect to Ethereum node: {}", connectException.getMessage());
+                        connectionSuccessful = false;
+                    }
+                }
+            } catch (Exception e) {
+                log.error("⚠️  Failed to initialize Web3j with RPC URL: {}", e.getMessage());
+            }
+            
+            // If we reach here, primary connection failed - create fallback
+            try {
+                if (this.web3j == null) {
+                    log.warn("⚠️  Creating fallback Web3j instance. Blockchain features will be unavailable.");
+                    this.web3j = Web3j.build(new HttpService("http://localhost:8545"));
+                }
+            } catch (Exception fallbackException) {
+                log.error("⚠️  Failed to create fallback Web3j instance: {}", fallbackException.getMessage());
+                // Last resort - create a minimal web3j instance (should never fail)
+                try {
+                    this.web3j = Web3j.build(new HttpService("http://127.0.0.1:8545"));
+                } catch (Exception finalException) {
+                    log.error("⚠️  ALL Web3j initialization attempts failed: {}", finalException.getMessage());
+                    // This should never happen, but if it does, create a null-safe dummy
+                    this.web3j = null;
+                }
+            }
+            
+            connectionSuccessful = false;
+            initialized = true;
+            log.warn("⚠️  Blockchain listener disabled. Application will continue without blockchain integration.");
         }
     }
 
@@ -63,6 +109,9 @@ public class Web3Service {
      * Get current block number
      */
     public BigInteger getCurrentBlockNumber() throws IOException {
+        if (!connectionSuccessful || web3j == null) {
+            throw new IOException("Blockchain connection not available");
+        }
         EthBlockNumber blockNumber = web3j.ethBlockNumber().send();
         return blockNumber.getBlockNumber();
     }
@@ -71,6 +120,9 @@ public class Web3Service {
      * Get block by number
      */
     public Optional<EthBlock.Block> getBlock(BigInteger blockNumber) throws IOException {
+        if (web3j == null) {
+            throw new IOException("Blockchain connection not available");
+        }
         EthBlock ethBlock = web3j.ethGetBlockByNumber(
             DefaultBlockParameter.valueOf(blockNumber), 
             true
@@ -83,6 +135,9 @@ public class Web3Service {
      * Get transaction by hash
      */
     public Optional<Transaction> getTransaction(String transactionHash) throws IOException {
+        if (web3j == null) {
+            throw new IOException("Blockchain connection not available");
+        }
         EthTransaction transaction = web3j.ethGetTransactionByHash(transactionHash).send();
         return transaction.getTransaction();
     }
@@ -91,6 +146,9 @@ public class Web3Service {
      * Get transaction receipt
      */
     public Optional<TransactionReceipt> getTransactionReceipt(String transactionHash) throws IOException {
+        if (web3j == null) {
+            throw new IOException("Blockchain connection not available");
+        }
         EthGetTransactionReceipt receipt = web3j.ethGetTransactionReceipt(transactionHash).send();
         return receipt.getTransactionReceipt();
     }
@@ -99,6 +157,9 @@ public class Web3Service {
      * Get balance of an address
      */
     public BigDecimal getBalance(String address) throws IOException {
+        if (web3j == null) {
+            throw new IOException("Blockchain connection not available");
+        }
         EthGetBalance balance = web3j.ethGetBalance(address, DefaultBlockParameterName.LATEST).send();
         BigInteger wei = balance.getBalance();
         return weiToEth(wei);
@@ -108,6 +169,9 @@ public class Web3Service {
      * Check if address is a contract
      */
     public boolean isContract(String address) throws IOException {
+        if (web3j == null) {
+            throw new IOException("Blockchain connection not available");
+        }
         EthGetCode code = web3j.ethGetCode(address, DefaultBlockParameterName.LATEST).send();
         String contractCode = code.getCode();
         return contractCode != null && !contractCode.equals("0x");
@@ -117,6 +181,9 @@ public class Web3Service {
      * Get gas price
      */
     public BigInteger getGasPrice() throws IOException {
+        if (web3j == null) {
+            throw new IOException("Blockchain connection not available");
+        }
         EthGasPrice gasPrice = web3j.ethGasPrice().send();
         return gasPrice.getGasPrice();
     }
@@ -156,6 +223,10 @@ public class Web3Service {
      * Health check - verify connection to blockchain
      */
     public boolean isConnected() {
+        ensureInitialized();
+        if (!connectionSuccessful || web3j == null) {
+            return false;
+        }
         try {
             web3j.ethBlockNumber().send();
             return true;
@@ -163,5 +234,13 @@ public class Web3Service {
             log.error("Blockchain connection check failed", e);
             return false;
         }
+    }
+    
+    /**
+     * Check if blockchain features are available
+     */
+    public boolean isBlockchainEnabled() {
+        ensureInitialized();
+        return connectionSuccessful;
     }
 }

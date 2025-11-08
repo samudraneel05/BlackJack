@@ -1,6 +1,7 @@
 package com.blackjack.botdetection.service;
 
 import com.blackjack.botdetection.dto.BotAnalysisResult;
+import com.blackjack.botdetection.dto.MLDetectionResponse;
 import com.blackjack.botdetection.model.DetectedBot;
 import com.blackjack.botdetection.model.DetectedBot.BotCategory;
 import com.blackjack.botdetection.model.DetectedBot.RiskLevel;
@@ -14,13 +15,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
 /**
  * Service for bot detection and classification logic
+ * Now uses ML API instead of rule-based detection
  */
 @Service
 @Slf4j
@@ -29,6 +30,7 @@ public class BotDetectionService {
 
     private final TradeRepository tradeRepository;
     private final DetectedBotRepository detectedBotRepository;
+    private final MLBotDetectionService mlBotDetectionService;
 
     @Value("${bot-detection.good-bot-min-score:60}")
     private int GOOD_BOT_MIN_SCORE;
@@ -43,11 +45,11 @@ public class BotDetectionService {
     private double FAST_REACTION_THRESHOLD;
 
     /**
-     * Analyze a wallet address for bot behavior
+     * Analyze a wallet address for bot behavior using ML API
      */
     @Transactional
     public BotAnalysisResult analyzeWallet(String walletAddress) {
-        log.info("Analyzing wallet for bot behavior: {}", walletAddress);
+        log.info("Analyzing wallet for bot behavior using ML API: {}", walletAddress);
 
         List<Trade> trades = tradeRepository.findByWalletAddressOrderByTimestampDesc(walletAddress);
         
@@ -59,57 +61,42 @@ public class BotDetectionService {
                 .build();
         }
 
+        // Call ML API for detection
+        MLDetectionResponse mlResponse = mlBotDetectionService.detectBot(walletAddress, trades);
+        
+        if (mlResponse == null) {
+            log.warn("ML API returned null for wallet: {}, falling back to basic analysis", walletAddress);
+            return createFallbackAnalysis(trades);
+        }
+
+        // Convert ML response to BotAnalysisResult
         List<String> signals = new ArrayList<>();
-        int score = 0;
-
-        // 1. Analyze reaction time (fast reactions = bot)
-        Double avgReactionTime = calculateAverageReactionTime(trades);
-        log.debug("Wallet {}: Average reaction time = {} seconds (threshold: {})", 
-                 walletAddress, avgReactionTime, FAST_REACTION_THRESHOLD);
-        if (avgReactionTime != null && avgReactionTime < FAST_REACTION_THRESHOLD) {
-            signals.add("Fast reaction time: " + String.format("%.2f", avgReactionTime) + "s");
-            score += 20;
+        signals.add("ML Prediction: " + mlResponse.getPrediction());
+        signals.add("Confidence: " + String.format("%.2f%%", mlResponse.getConfidence() * 100));
+        signals.add("Method: " + mlResponse.getMethod());
+        
+        // Add model-specific insights
+        if (mlResponse.getModels() != null) {
+            signals.add("Models: Supervised + Isolation Forest + Rule-Based + Meta-Model");
         }
 
-        // 2. Analyze trading pattern consistency
-        Double patternConsistency = analyzeTradingPatternConsistency(trades);
-        if (patternConsistency != null && patternConsistency > 0.8) {
-            signals.add("High trading pattern consistency: " + String.format("%.2f%%", patternConsistency * 100));
-            score += 25;
-        }
-
-        // 3. Check for precision trading (round numbers)
-        boolean hasPrecisionTrading = checkPrecisionTrading(trades);
-        if (hasPrecisionTrading) {
-            signals.add("Precision trading detected (exact round numbers)");
-            score += 15;
-        }
-
-        // 4. Check for 24/7 trading activity
-        int uniqueHours = calculateUniqueHoursTraded(trades);
-        boolean has24x7Activity = uniqueHours >= 20;
-        if (has24x7Activity) {
-            signals.add("24/7 trading activity: " + uniqueHours + " unique hours");
-            score += 20;
-        }
-
-        // 5. Check for multi-pool monitoring (not implemented yet - requires pool data)
-        boolean hasMultiPoolActivity = false;
-
-        // 6. Calculate liquidity provided
+        // Calculate liquidity provided
         BigDecimal liquidityProvided = calculateLiquidityProvided(trades);
 
-        // Determine bot type
-        String botType = determineBotType(signals, liquidityProvided);
+        // Determine bot type from ML prediction
+        String botType = determineBotTypeFromML(mlResponse.getPrediction(), liquidityProvided);
+
+        // Calculate unique hours traded
+        int uniqueHours = calculateUniqueHoursTraded(trades);
 
         return BotAnalysisResult.builder()
-            .score(score)
+            .score(mlResponse.getBotScore())
             .signals(signals)
-            .avgReactionTime(avgReactionTime)
-            .tradingPatternConsistency(patternConsistency)
-            .hasPrecisionTrading(hasPrecisionTrading)
-            .has24x7Activity(has24x7Activity)
-            .hasMultiPoolActivity(hasMultiPoolActivity)
+            .avgReactionTime(null) // ML handles this internally
+            .tradingPatternConsistency(mlResponse.getConfidence())
+            .hasPrecisionTrading(mlResponse.getIsBot())
+            .has24x7Activity(uniqueHours >= 20)
+            .hasMultiPoolActivity(false)
             .liquidityProvided(liquidityProvided)
             .botType(botType)
             .uniqueHoursTraded(uniqueHours)
@@ -117,7 +104,46 @@ public class BotDetectionService {
     }
 
     /**
+     * Fallback analysis if ML API is unavailable
+     */
+    private BotAnalysisResult createFallbackAnalysis(List<Trade> trades) {
+        List<String> signals = new ArrayList<>();
+        signals.add("ML API unavailable - using fallback");
+        
+        BigDecimal liquidityProvided = calculateLiquidityProvided(trades);
+        int uniqueHours = calculateUniqueHoursTraded(trades);
+        
+        return BotAnalysisResult.builder()
+            .score(0)
+            .signals(signals)
+            .liquidityProvided(liquidityProvided)
+            .botType("Unknown")
+            .uniqueHoursTraded(uniqueHours)
+            .build();
+    }
+
+    /**
+     * Determine bot type from ML prediction
+     */
+    private String determineBotTypeFromML(String prediction, BigDecimal liquidity) {
+        switch (prediction) {
+            case "HUMAN":
+                return "Human Trader";
+            case "GOOD_BOT":
+                if (liquidity != null && liquidity.compareTo(LIQUIDITY_THRESHOLD) >= 0) {
+                    return "Market Maker";
+                }
+                return "Arbitrage Bot";
+            case "BAD_BOT":
+                return "Malicious Bot";
+            default:
+                return "Unknown";
+        }
+    }
+
+    /**
      * Classify a wallet as GOOD_BOT, BAD_BOT, SUSPICIOUS, or HUMAN
+     * Now uses ML prediction directly instead of score-based logic
      */
     @Transactional
     public DetectedBot classifyAndSaveBot(String walletAddress, BotAnalysisResult analysis) {
@@ -126,22 +152,56 @@ public class BotDetectionService {
 
         int score = analysis.getScore();
         BigDecimal liquidity = analysis.getLiquidityProvided();
+        String botType = analysis.getBotType();
 
-        // Classification logic
-        if (score >= BAD_BOT_MIN_SCORE) {
-            category = BotCategory.BAD_BOT;
-            riskLevel = determineRiskLevel(score);
-        } else if (score >= GOOD_BOT_MIN_SCORE) {
-            if (liquidity != null && liquidity.compareTo(LIQUIDITY_THRESHOLD) >= 0) {
-                category = BotCategory.GOOD_BOT;
-                riskLevel = RiskLevel.LOW;
-            } else {
-                category = BotCategory.SUSPICIOUS;
-                riskLevel = RiskLevel.MEDIUM;
+        // Use ML-based bot type to determine category
+        // This respects the ML model's prediction instead of overriding it with scores
+        if (botType != null) {
+            switch (botType) {
+                case "Malicious Bot":
+                    category = BotCategory.BAD_BOT;
+                    riskLevel = determineRiskLevel(score);
+                    break;
+                case "Market Maker":
+                case "Arbitrage Bot":
+                    category = BotCategory.GOOD_BOT;
+                    riskLevel = RiskLevel.LOW;
+                    break;
+                case "Human Trader":
+                    category = BotCategory.HUMAN;
+                    riskLevel = RiskLevel.NONE;
+                    break;
+                default:
+                    // Fallback to score-based classification for unknown types
+                    if (score >= BAD_BOT_MIN_SCORE) {
+                        category = BotCategory.BAD_BOT;
+                        riskLevel = determineRiskLevel(score);
+                    } else if (score >= GOOD_BOT_MIN_SCORE) {
+                        category = BotCategory.SUSPICIOUS;
+                        riskLevel = RiskLevel.MEDIUM;
+                    } else {
+                        category = BotCategory.HUMAN;
+                        riskLevel = RiskLevel.NONE;
+                    }
+                    break;
             }
         } else {
-            category = BotCategory.HUMAN;
-            riskLevel = RiskLevel.NONE;
+            // Fallback to old score-based logic if ML is unavailable
+            if (score >= BAD_BOT_MIN_SCORE) {
+                category = BotCategory.BAD_BOT;
+                riskLevel = determineRiskLevel(score);
+            } else if (score >= GOOD_BOT_MIN_SCORE) {
+                if (liquidity != null && liquidity.compareTo(LIQUIDITY_THRESHOLD) >= 0) {
+                    category = BotCategory.GOOD_BOT;
+                    riskLevel = RiskLevel.LOW;
+                } else {
+                    category = BotCategory.SUSPICIOUS;
+                    riskLevel = RiskLevel.MEDIUM;
+                }
+            } else {
+                category = BotCategory.HUMAN;
+                riskLevel = RiskLevel.NONE;
+            }
         }
 
         // Check if bot already exists
@@ -176,74 +236,6 @@ public class BotDetectionService {
     }
 
     /**
-     * Calculate average reaction time between trades
-     */
-    private Double calculateAverageReactionTime(List<Trade> trades) {
-        if (trades.size() < 2) return null;
-
-        List<Duration> intervals = new ArrayList<>();
-        for (int i = 0; i < trades.size() - 1; i++) {
-            Duration interval = Duration.between(trades.get(i + 1).getTimestamp(), trades.get(i).getTimestamp());
-            intervals.add(interval);
-            log.debug("Trade interval {}: {} -> {} = {} seconds", 
-                     i, trades.get(i + 1).getTimestamp(), trades.get(i).getTimestamp(), interval.getSeconds());
-        }
-
-        double avgSeconds = intervals.stream()
-            .mapToLong(Duration::getSeconds)
-            .average()
-            .orElse(0.0);
-
-        log.debug("Calculated average reaction time: {} seconds from {} intervals", avgSeconds, intervals.size());
-        return avgSeconds;
-    }
-
-    /**
-     * Analyze trading pattern consistency
-     */
-    private Double analyzeTradingPatternConsistency(List<Trade> trades) {
-        if (trades.size() < 3) return null;
-
-        List<Long> intervals = new ArrayList<>();
-        for (int i = 0; i < trades.size() - 1; i++) {
-            long seconds = Duration.between(trades.get(i + 1).getTimestamp(), trades.get(i).getTimestamp()).getSeconds();
-            intervals.add(seconds);
-        }
-
-        // Calculate coefficient of variation (lower = more consistent)
-        double mean = intervals.stream().mapToLong(Long::longValue).average().orElse(0.0);
-        double variance = intervals.stream()
-            .mapToDouble(i -> Math.pow(i - mean, 2))
-            .average()
-            .orElse(0.0);
-        double stdDev = Math.sqrt(variance);
-        
-        if (mean == 0) return 0.0;
-        
-        double coefficientOfVariation = stdDev / mean;
-        
-        // Convert to consistency score (0-1, higher = more consistent)
-        return Math.max(0, 1 - coefficientOfVariation);
-    }
-
-    /**
-     * Check if trades use precision/round numbers
-     */
-    private boolean checkPrecisionTrading(List<Trade> trades) {
-        long precisionCount = trades.stream()
-            .filter(trade -> {
-                BigDecimal amount = trade.getAmount();
-                // Check if amount is a round number (e.g., 1.0, 10.0, 100.0)
-                BigDecimal remainder = amount.remainder(BigDecimal.ONE);
-                return remainder.compareTo(BigDecimal.ZERO) == 0;
-            })
-            .count();
-
-        // If more than 60% of trades are round numbers
-        return (double) precisionCount / trades.size() > 0.6;
-    }
-
-    /**
      * Calculate unique hours traded (24-hour clock)
      */
     private int calculateUniqueHoursTraded(List<Trade> trades) {
@@ -261,26 +253,6 @@ public class BotDetectionService {
         return trades.stream()
             .map(Trade::getAmount)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
-
-    /**
-     * Determine bot type based on signals
-     */
-    private String determineBotType(List<String> signals, BigDecimal liquidity) {
-        String allSignals = String.join(" ", signals).toLowerCase();
-
-        if (liquidity != null && liquidity.compareTo(LIQUIDITY_THRESHOLD) >= 0) {
-            if (allSignals.contains("precision") || allSignals.contains("pattern")) {
-                return "Market Maker";
-            }
-            return "Arbitrage Bot";
-        }
-
-        if (allSignals.contains("fast reaction")) {
-            return "Automated Trader";
-        }
-
-        return "Unknown";
     }
 
     /**
