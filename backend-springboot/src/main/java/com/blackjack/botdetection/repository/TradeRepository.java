@@ -72,4 +72,9 @@ public interface TradeRepository extends JpaRepository<Trade, Long> {
      * Check if transaction hash exists
      */
     boolean existsByTransactionHash(String transactionHash);
+
+    /**
+     * Find trades after a specific timestamp
+     */
+    List<Trade> findByTimestampAfter(LocalDateTime timestamp);
 }

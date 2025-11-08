@@ -62,6 +62,9 @@ public class Trade {
     @Column(name = "gas_used")
     private Long gasUsed;
 
+    @Column(name = "target_contract", length = 42)
+    private String targetContract;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
