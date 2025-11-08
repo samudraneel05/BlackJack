@@ -64,6 +64,8 @@ public class BotDetectionService {
 
         // 1. Analyze reaction time (fast reactions = bot)
         Double avgReactionTime = calculateAverageReactionTime(trades);
+        log.debug("Wallet {}: Average reaction time = {} seconds (threshold: {})", 
+                 walletAddress, avgReactionTime, FAST_REACTION_THRESHOLD);
         if (avgReactionTime != null && avgReactionTime < FAST_REACTION_THRESHOLD) {
             signals.add("Fast reaction time: " + String.format("%.2f", avgReactionTime) + "s");
             score += 20;
@@ -183,6 +185,8 @@ public class BotDetectionService {
         for (int i = 0; i < trades.size() - 1; i++) {
             Duration interval = Duration.between(trades.get(i + 1).getTimestamp(), trades.get(i).getTimestamp());
             intervals.add(interval);
+            log.debug("Trade interval {}: {} -> {} = {} seconds", 
+                     i, trades.get(i + 1).getTimestamp(), trades.get(i).getTimestamp(), interval.getSeconds());
         }
 
         double avgSeconds = intervals.stream()
@@ -190,6 +194,7 @@ public class BotDetectionService {
             .average()
             .orElse(0.0);
 
+        log.debug("Calculated average reaction time: {} seconds from {} intervals", avgSeconds, intervals.size());
         return avgSeconds;
     }
 
