@@ -143,6 +143,7 @@ public class BotDetectionService {
 
     /**
      * Classify a wallet as GOOD_BOT, BAD_BOT, SUSPICIOUS, or HUMAN
+     * Now uses ML prediction directly instead of score-based logic
      */
     @Transactional
     public DetectedBot classifyAndSaveBot(String walletAddress, BotAnalysisResult analysis) {
@@ -151,22 +152,56 @@ public class BotDetectionService {
 
         int score = analysis.getScore();
         BigDecimal liquidity = analysis.getLiquidityProvided();
+        String botType = analysis.getBotType();
 
-        // Classification logic
-        if (score >= BAD_BOT_MIN_SCORE) {
-            category = BotCategory.BAD_BOT;
-            riskLevel = determineRiskLevel(score);
-        } else if (score >= GOOD_BOT_MIN_SCORE) {
-            if (liquidity != null && liquidity.compareTo(LIQUIDITY_THRESHOLD) >= 0) {
-                category = BotCategory.GOOD_BOT;
-                riskLevel = RiskLevel.LOW;
-            } else {
-                category = BotCategory.SUSPICIOUS;
-                riskLevel = RiskLevel.MEDIUM;
+        // Use ML-based bot type to determine category
+        // This respects the ML model's prediction instead of overriding it with scores
+        if (botType != null) {
+            switch (botType) {
+                case "Malicious Bot":
+                    category = BotCategory.BAD_BOT;
+                    riskLevel = determineRiskLevel(score);
+                    break;
+                case "Market Maker":
+                case "Arbitrage Bot":
+                    category = BotCategory.GOOD_BOT;
+                    riskLevel = RiskLevel.LOW;
+                    break;
+                case "Human Trader":
+                    category = BotCategory.HUMAN;
+                    riskLevel = RiskLevel.NONE;
+                    break;
+                default:
+                    // Fallback to score-based classification for unknown types
+                    if (score >= BAD_BOT_MIN_SCORE) {
+                        category = BotCategory.BAD_BOT;
+                        riskLevel = determineRiskLevel(score);
+                    } else if (score >= GOOD_BOT_MIN_SCORE) {
+                        category = BotCategory.SUSPICIOUS;
+                        riskLevel = RiskLevel.MEDIUM;
+                    } else {
+                        category = BotCategory.HUMAN;
+                        riskLevel = RiskLevel.NONE;
+                    }
+                    break;
             }
         } else {
-            category = BotCategory.HUMAN;
-            riskLevel = RiskLevel.NONE;
+            // Fallback to old score-based logic if ML is unavailable
+            if (score >= BAD_BOT_MIN_SCORE) {
+                category = BotCategory.BAD_BOT;
+                riskLevel = determineRiskLevel(score);
+            } else if (score >= GOOD_BOT_MIN_SCORE) {
+                if (liquidity != null && liquidity.compareTo(LIQUIDITY_THRESHOLD) >= 0) {
+                    category = BotCategory.GOOD_BOT;
+                    riskLevel = RiskLevel.LOW;
+                } else {
+                    category = BotCategory.SUSPICIOUS;
+                    riskLevel = RiskLevel.MEDIUM;
+                }
+            } else {
+                category = BotCategory.HUMAN;
+                riskLevel = RiskLevel.NONE;
+            }
         }
 
         // Check if bot already exists

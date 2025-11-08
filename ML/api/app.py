@@ -113,12 +113,25 @@ def detect_bot():
         trade_data = data['tradeData']
         user_trades = data.get('userTrades', [])
         
+        # DEBUG LOGGING
+        print(f"\n{'='*80}")
+        print(f"🔍 BOT DETECTION REQUEST for {trade_data.get('user', 'unknown')}")
+        print(f"{'='*80}")
+        print(f"Trade Data: amount={trade_data.get('amount')}, reactionTime={trade_data.get('reactionTime')}ms")
+        print(f"User Trades: {len(user_trades)} trades")
+        if len(user_trades) > 0 and len(user_trades) < 10:
+            print(f"First few trades: {user_trades[:3]}")
+        
         # =================================================================
         # STEP 0: EXTRACT 9 FEATURES FROM API DATA
         # =================================================================
         
         # Convert API format to 9-feature format
         extracted_features = feature_extractor.extract_features_from_api_data(trade_data, user_trades)
+        
+        print(f"\n📊 Extracted Features:")
+        for key, value in extracted_features.items():
+            print(f"   {key}: {value:.2f}")
         
         # =================================================================
         # STEP 1: RUN ALL 3 BASE MODELS

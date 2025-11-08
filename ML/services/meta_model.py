@@ -234,6 +234,66 @@ class MetaModel:
         
         confidence = max(probabilities)
         
+        # 🔧 OVERRIDE: If Isolation Forest detects strong anomaly but meta-model says HUMAN,
+        # re-evaluate to avoid false negatives (supervised RF is biased toward HUMAN)
+        anomaly_score = isolation_result.get('anomaly_score', 0)
+        is_anomaly = isolation_result.get('is_anomaly', False)
+        
+        # Get key features to distinguish genuine human from bot
+        # Humans typically have: high trade size variation, low trade frequency, longer sessions
+        rf_bad_prob = supervised_result.get('probabilities', {}).get('BAD_BOT', 0)
+        rf_good_prob = supervised_result.get('probabilities', {}).get('GOOD_BOT', 0)
+        
+        if prediction == 'HUMAN' and is_anomaly and anomaly_score >= 70:
+            # Strong anomaly detected - but check if it's a false positive
+            # Only override if we have bot-like signals beyond just anomaly
+            
+            should_override = False
+            
+            # Case 1: High anomaly + high rule score = likely BAD_BOT
+            if rule_score >= 20:
+                should_override = True
+                prediction = 'BAD_BOT'
+                confidence = min(0.75, (anomaly_score + rule_score) / 200.0)
+                prob_dict = {
+                    'BAD_BOT': confidence,
+                    'GOOD_BOT': (1 - confidence) * 0.3,
+                    'HUMAN': (1 - confidence) * 0.7
+                }
+            # Case 2: Extreme anomaly (>85) + RF sees significant bot probability
+            elif anomaly_score >= 85 and (rf_bad_prob > 0.15 or rf_good_prob > 0.05):
+                should_override = True
+                if rf_bad_prob > rf_good_prob:
+                    prediction = 'BAD_BOT'
+                else:
+                    prediction = 'GOOD_BOT'
+                confidence = min(0.70, anomaly_score / 120.0)
+                prob_dict = {
+                    prediction: confidence,
+                    'HUMAN': (1 - confidence)
+                }
+                # Distribute remaining probability
+                if prediction == 'BAD_BOT':
+                    prob_dict['GOOD_BOT'] = (1 - confidence) * 0.2
+                    prob_dict['HUMAN'] = (1 - confidence) * 0.8
+                else:
+                    prob_dict['BAD_BOT'] = (1 - confidence) * 0.3
+                    prob_dict['HUMAN'] = (1 - confidence) * 0.7
+            # Case 3: Medium-high anomaly (70-84) with moderate bot signals
+            elif 70 <= anomaly_score < 85 and rf_bad_prob > 0.20:
+                should_override = True
+                prediction = 'BAD_BOT'
+                confidence = min(0.65, anomaly_score / 110.0)
+                prob_dict = {
+                    'BAD_BOT': confidence,
+                    'GOOD_BOT': (1 - confidence) * 0.2,
+                    'HUMAN': (1 - confidence) * 0.8
+                }
+            
+            if should_override:
+                logger.info(f'⚠️  Override: Anomaly score {anomaly_score:.1f}/100 detected, meta-model said HUMAN')
+                logger.info(f'   → Adjusted to: {prediction} (confidence: {confidence * 100:.1f}%)')
+        
         logger.info(f'🎯 Meta-Model Decision: {prediction}')
         logger.info(f'   Confidence: {confidence * 100:.1f}%')
         logger.info(f'   Probabilities: {prob_dict}')

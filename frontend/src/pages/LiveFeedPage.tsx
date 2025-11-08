@@ -52,7 +52,10 @@ const LiveFeedPage: FC = () => {
           amount: bot.liquidityProvided || 0, // REAL liquidity from bot analysis
           timestamp: new Date(bot.detectedAt).getTime(),
           reactionTime: (bot.botScore * 10) || 0, // Use bot score as proxy for reaction time
-          classification: bot.category === 'HUMAN' ? 'good' : bot.category === 'BAD_BOT' ? 'bad' : 'pending',
+          // Updated classification logic to respect ML predictions
+          classification: bot.category === 'BAD_BOT' ? 'bad' 
+                        : (bot.category === 'GOOD_BOT' || bot.category === 'HUMAN') ? 'good'
+                        : 'pending',
         }));
         setTrades(formattedTrades);
         setLastUpdate(new Date());
