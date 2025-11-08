@@ -92,7 +92,7 @@ const DashboardOverview: FC = () => {
     const displayValue = value !== undefined && value !== null ? value : 0;
 
     return (
-      <div className="relative">
+      <div className="relative rounded-xl">
         <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
         <div className="relative bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6 hover:border-cyan-500/30 transition-all">
           <div className="flex items-center justify-between mb-4">
@@ -210,7 +210,7 @@ const DashboardOverview: FC = () => {
       {/* Classification Breakdown & Quick Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Classification Breakdown */}
-        <div className="relative">
+        <div className="relative rounded-xl">
           <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
           <div className="relative bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6">
             <h2 className="text-xl font-bold mb-6">Classification Breakdown</h2>
@@ -280,7 +280,7 @@ const DashboardOverview: FC = () => {
         </div>
 
         {/* Quick Actions */}
-        <div className="relative">
+        <div className="relative rounded-xl">
           <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
           <div className="relative bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6">
             <h2 className="text-xl font-bold mb-6">Quick Actions</h2>
@@ -330,7 +330,7 @@ const DashboardOverview: FC = () => {
       </div>
 
       {/* Recent Detections */}
-      <div className="relative">
+      <div className="relative rounded-xl">
         <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
         <div className="relative bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6">
           <div className="flex items-center justify-between mb-6">

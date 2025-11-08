@@ -70,7 +70,7 @@ export default function ConnectWalletPage() {
         </div>
 
         {/* Main Card with Glowing Effect */}
-        <div className="relative mb-8">
+        <div className="relative mb-8 rounded-xl">
           <GlowingEffect
             spread={40}
             glow={true}
@@ -146,7 +146,7 @@ export default function ConnectWalletPage() {
         </div>
 
         {/* Info Section */}
-        <div className="relative mb-8">
+        <div className="relative mb-8 rounded-xl">
           <GlowingEffect
             spread={35}
             glow={true}
