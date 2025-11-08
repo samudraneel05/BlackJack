@@ -10,10 +10,16 @@ spring:
   
   # Database Configuration (Supabase PostgreSQL)
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/blackjack_bot_detection}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/blackjack_bot_detection}?sslmode=require
     username: ${SPRING_DATASOURCE_USERNAME:postgres}
     password: ${SPRING_DATASOURCE_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 20000
+      minimum-idle: 1
+      idle-timeout: 300000
+      max-lifetime: 1200000
     
   jpa:
     hibernate:
