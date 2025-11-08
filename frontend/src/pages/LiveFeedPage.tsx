@@ -35,21 +35,36 @@ const LiveFeedPage: FC = () => {
       const data = await botsResponse.json();
       const pricesData = await pricesResponse.json();
       
-      // Get REAL ETH price from Pyth Network - parse to number
-      const rawPrice = pricesData.prices?.[0]?.formattedPrice || pricesData.prices?.[0]?.price || 0;
-      const ethPrice = typeof rawPrice === 'string' ? parseFloat(rawPrice.replace(/[$,]/g, '')) : Number(rawPrice);
+      // Create a price map for quick lookup by symbol
+      const priceMap = new Map<string, number>();
+      if (pricesData.prices && Array.isArray(pricesData.prices)) {
+        pricesData.prices.forEach((p: any) => {
+          const price = typeof p.formattedPrice === 'string' 
+            ? parseFloat(p.formattedPrice.replace(/[$,]/g, '')) 
+            : parseFloat(p.price || '0');
+          priceMap.set(p.symbol || '', price);
+        });
+      }
+      
+      // Default to ETH price for backward compatibility
+      const defaultPrice = priceMap.get('ETH/USD') || 0;
       
       if (data && data.bots) {
-        const formattedTrades = data.bots.map((bot: any) => ({
-          id: bot.walletAddress,
-          address: bot.walletAddress,
-          pair: 'ETH/USD',
-          price: ethPrice, // REAL ETH price from Pyth Network  
-          amount: bot.liquidityProvided || 0, // REAL liquidity from bot analysis
-          timestamp: new Date(bot.detectedAt).getTime(),
-          reactionTime: (bot.botScore * 10) || 0, // Use bot score as proxy for reaction time
-          classification: bot.category === 'HUMAN' ? 'good' : bot.category === 'BAD_BOT' ? 'bad' : 'pending',
-        }));
+        const formattedTrades = data.bots.map((bot: any) => {
+          const pair = 'ETH/USD'; // Can be dynamic based on bot data if available
+          const price = priceMap.get(pair) || defaultPrice;
+          
+          return {
+            id: bot.walletAddress,
+            address: bot.walletAddress,
+            pair: pair,
+            price: price, // Use the correct price for the pair
+            amount: bot.liquidityProvided || 0,
+            timestamp: new Date(bot.detectedAt).getTime(),
+            reactionTime: (bot.botScore * 10) || 0,
+            classification: bot.category === 'HUMAN' ? 'good' : bot.category === 'BAD_BOT' ? 'bad' : 'pending',
+          };
+        });
         setTrades(formattedTrades);
         setLastUpdate(new Date());
         
@@ -246,10 +261,14 @@ const LiveFeedPage: FC = () => {
                     {/* Middle: Trade Details */}
                     <div className="text-center">
                       <p className="text-white font-mono text-sm">
-                        {trade.amount < 0.0001 
-                          ? `${trade.amount.toExponential(2)} ETH @ $${trade.price.toFixed(2)}`
-                          : `${trade.amount.toFixed(6)} ETH @ $${trade.price.toFixed(2)}`
-                        }
+                        {(() => {
+                          // Extract currency from pair (e.g., "ETH/USD" -> "ETH")
+                          const currency = trade.pair.split('/')[0];
+                          const formattedAmount = trade.amount < 0.0001 
+                            ? trade.amount.toExponential(2) 
+                            : trade.amount.toFixed(6);
+                          return `${formattedAmount} ${currency} @ $${trade.price.toFixed(2)}`;
+                        })()}
                       </p>
                       <p className="text-xs text-white/50">
                         Bot Score: {trade.reactionTime.toFixed(0)}
