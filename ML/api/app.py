@@ -154,7 +154,8 @@ def detect_bot():
         meta_result = meta_model.predict(
             supervised_result,
             isolation_result,
-            rule_score
+            rule_score,
+            rule_result  # Pass full result with good_bot_score and bad_bot_score
         )
         
         # Use meta-model prediction
