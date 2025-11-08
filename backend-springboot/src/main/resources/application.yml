@@ -10,16 +10,10 @@ spring:
   
   # Database Configuration (Supabase PostgreSQL)
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/blackjack_bot_detection}?sslmode=require
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/blackjack_bot_detection}
     username: ${SPRING_DATASOURCE_USERNAME:postgres}
     password: ${SPRING_DATASOURCE_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
-    hikari:
-      maximum-pool-size: 5
-      connection-timeout: 20000
-      minimum-idle: 1
-      idle-timeout: 300000
-      max-lifetime: 1200000
     
   jpa:
     hibernate:
@@ -48,6 +42,7 @@ pyth:
   price-ids:
     eth-usd: ${PYTH_PRICE_IDS_ETH_USD:0xff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace}
     btc-usd: ${PYTH_PRICE_IDS_BTC_USD:0xe62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43}
+    sol-usd: ${PYTH_PRICE_IDS_SOL_USD:0xef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d}
 
 # Bot Detection Configuration
 bot-detection:
