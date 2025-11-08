@@ -31,6 +31,7 @@ public class BotDetectionService {
     private final TradeRepository tradeRepository;
     private final DetectedBotRepository detectedBotRepository;
     private final MLBotDetectionService mlBotDetectionService;
+    private final MevDetectionService mevDetectionService;
 
     @Value("${bot-detection.good-bot-min-score:60}")
     private int GOOD_BOT_MIN_SCORE;
@@ -45,11 +46,11 @@ public class BotDetectionService {
     private double FAST_REACTION_THRESHOLD;
 
     /**
-     * Analyze a wallet address for bot behavior using ML API
+     * Analyze a wallet address for bot behavior using ML API and MEV detection
      */
     @Transactional
     public BotAnalysisResult analyzeWallet(String walletAddress) {
-        log.info("Analyzing wallet for bot behavior using ML API: {}", walletAddress);
+        log.info("Analyzing wallet for bot behavior using ML API and MEV detection: {}", walletAddress);
 
         List<Trade> trades = tradeRepository.findByWalletAddressOrderByTimestampDesc(walletAddress);
         
@@ -80,17 +81,37 @@ public class BotDetectionService {
             signals.add("Models: Supervised + Isolation Forest + Rule-Based + Meta-Model");
         }
 
+        // Check for MEV bot activity
+        boolean isMevBot = mevDetectionService.isMevBot(walletAddress);
+        boolean isBlockedMevBot = mevDetectionService.isBlockedMevBot(walletAddress);
+        
+        if (isMevBot) {
+            signals.add("⚠️ DETECTED AS MEV BOT");
+            if (isBlockedMevBot) {
+                signals.add("🚫 MEV Bot is BLOCKED by defense system");
+            }
+        }
+
         // Calculate liquidity provided
         BigDecimal liquidityProvided = calculateLiquidityProvided(trades);
 
-        // Determine bot type from ML prediction
+        // Determine bot type from ML prediction or MEV status
         String botType = determineBotTypeFromML(mlResponse.getPrediction(), liquidityProvided);
+        if (isMevBot) {
+            botType = "MEV Bot (Sandwich/Frontrunner)";
+        }
 
         // Calculate unique hours traded
         int uniqueHours = calculateUniqueHoursTraded(trades);
 
+        // Boost score if MEV bot
+        int finalScore = mlResponse.getBotScore();
+        if (isMevBot) {
+            finalScore = Math.max(finalScore, 85); // MEV bots are high risk
+        }
+
         return BotAnalysisResult.builder()
-            .score(mlResponse.getBotScore())
+            .score(finalScore)
             .signals(signals)
             .avgReactionTime(null) // ML handles this internally
             .tradingPatternConsistency(mlResponse.getConfidence())
