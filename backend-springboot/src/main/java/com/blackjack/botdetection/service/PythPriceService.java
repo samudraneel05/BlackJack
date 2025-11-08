@@ -70,8 +70,15 @@ public class PythPriceService {
      * Fetch prices from Pyth Hermes API
      */
     public Map<String, PriceResponse> fetchPrices(List<String> priceIds) throws Exception {
-        String idsParam = String.join(",", priceIds);
-        String url = hermesEndpoint + "/v2/updates/price/latest?ids[]=" + idsParam;
+        // Build URL with separate ids[] parameter for each price ID
+        StringBuilder urlBuilder = new StringBuilder(hermesEndpoint + "/v2/updates/price/latest?");
+        for (int i = 0; i < priceIds.size(); i++) {
+            if (i > 0) {
+                urlBuilder.append("&");
+            }
+            urlBuilder.append("ids[]=").append(priceIds.get(i));
+        }
+        String url = urlBuilder.toString();
 
         Request request = new Request.Builder()
             .url(url)

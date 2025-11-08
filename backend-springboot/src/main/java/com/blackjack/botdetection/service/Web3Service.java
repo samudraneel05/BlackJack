@@ -11,6 +11,7 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.web3j.protocol.Web3j;
+import org.web3j.protocol.core.DefaultBlockParameter;
 import org.web3j.protocol.core.DefaultBlockParameterName;
 import org.web3j.protocol.core.methods.response.EthBlock;
 import org.web3j.protocol.core.methods.response.EthBlockNumber;
@@ -71,7 +72,7 @@ public class Web3Service {
      */
     public Optional<EthBlock.Block> getBlock(BigInteger blockNumber) throws IOException {
         EthBlock ethBlock = web3j.ethGetBlockByNumber(
-            DefaultBlockParameterName.valueOf(blockNumber.toString()), 
+            DefaultBlockParameter.valueOf(blockNumber), 
             true
         ).send();
         
