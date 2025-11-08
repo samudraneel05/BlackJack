@@ -5,10 +5,10 @@ import BotTable from '../components/BotTable';
 
 export default function AdminDashboard() {
   return (
-    <div className="min-h-screen bg-[#0a1628] text-white">
-      <header className="p-8 border-b border-[#1a2942] mb-8">
+    <div className="min-h-screen bg-black text-white">
+      <header className="p-8 border-b border-white/10 mb-8 backdrop-blur-md bg-white/5">
         <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-        <p className="text-gray-400 mt-2">Manage bot detection, analytics, and user controls</p>
+        <p className="text-white/60 mt-2">Manage bot detection, analytics, and user controls</p>
       </header>
       <div className="max-w-7xl mx-auto px-4">
         <div className="mb-8">

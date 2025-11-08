@@ -1,6 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
-import PaymentPage from './pages/PaymentPage';
 import ConnectWalletPage from './pages/ConnectWalletPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import CoverPage from './pages/CoverPage';
@@ -23,9 +22,6 @@ function App() {
           <Route path="/" element={<><Header /><CoverPage /></>} />
           <Route path="/cover" element={<><Header /><CoverPage /></>} />
           <Route path="/connect-wallet" element={<ConnectWalletPage />} />
-          
-          {/* Legacy payment route - redirect to connect wallet */}
-          <Route path="/payment" element={<><Header /><PaymentPage /></>} />
           
           {/* Protected routes with MainLayout (includes Sidebar) */}
           <Route

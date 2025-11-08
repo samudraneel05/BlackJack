@@ -32,7 +32,7 @@ const Sidebar: FC = () => {
 
   const handleSignOut = () => {
     disconnectWallet();
-    navigate('/payment');
+    navigate('/');
   };
 
   const navItems = [
