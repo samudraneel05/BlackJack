@@ -292,6 +292,35 @@ public class AnalyticsController {
     }
 
     /**
+     * GET /api/analytics/activity/recent
+     * Get recent wallet activity including all categories (for live feed)
+     */
+    @GetMapping("/activity/recent")
+    public ResponseEntity<Map<String, Object>> getRecentActivity(
+            @RequestParam(defaultValue = "50") int limit) {
+        log.info("Fetching recent wallet activity (limit: {})", limit);
+
+        try {
+            List<DetectedBot> allWallets = botDetectionService.getAllDetectedWallets(limit);
+            
+            List<BotStatusResponse> response = allWallets.stream()
+                .map(this::convertToBotStatusResponse)
+                .collect(Collectors.toList());
+
+            Map<String, Object> result = new HashMap<>();
+            result.put("success", true);
+            result.put("count", response.size());
+            result.put("bots", response);
+
+            return ResponseEntity.ok(result);
+
+        } catch (Exception e) {
+            log.error("Error fetching recent activity", e);
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    /**
      * Convert DetectedBot to BotStatusResponse
      */
     private BotStatusResponse convertToBotStatusResponse(DetectedBot bot) {

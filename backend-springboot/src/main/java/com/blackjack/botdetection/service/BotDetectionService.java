@@ -308,4 +308,21 @@ public class BotDetectionService {
     public Optional<DetectedBot> getBotStatus(String walletAddress) {
         return detectedBotRepository.findByWalletAddress(walletAddress);
     }
+
+    /**
+     * Get all detected wallets with limit
+     * Used for live feed to show recent wallet activity
+     */
+    public List<DetectedBot> getAllDetectedWallets(int limit) {
+        log.debug("Fetching all detected wallets with limit: {}", limit);
+        List<DetectedBot> allBots = detectedBotRepository.findAll();
+        
+        // Sort by detection time (most recent first)
+        allBots.sort((a, b) -> b.getDetectedAt().compareTo(a.getDetectedAt()));
+        
+        // Return limited results
+        return allBots.stream()
+            .limit(limit)
+            .collect(Collectors.toList());
+    }
 }

@@ -17,38 +17,64 @@ const LiveFeedPage: FC = () => {
   const [isPaused, setIsPaused] = useState(false);
   const [filter, setFilter] = useState<'all' | 'flagged' | 'suspicious'>('all');
   const [stats, setStats] = useState({
-    totalTrades: 4,
-    flagged: 1,
-    avgReaction: '990ms',
-    badBots: 1,
+    totalTrades: 0,
+    flagged: 0,
+    avgReaction: '0ms',
+    badBots: 0,
   });
+  const [lastUpdate, setLastUpdate] = useState<Date>(new Date());
+
+  // Fetch real bot data and price feeds from backend
+  const fetchBots = async () => {
+    try {
+      const [botsResponse, pricesResponse] = await Promise.all([
+        fetch(`${import.meta.env.VITE_API_URL}/api/analytics/activity/recent?limit=50`),
+        fetch(`${import.meta.env.VITE_API_URL}/api/analytics/prices`)
+      ]);
+      
+      const data = await botsResponse.json();
+      const pricesData = await pricesResponse.json();
+      
+      // Get REAL ETH price from Pyth Network - parse to number
+      const rawPrice = pricesData.prices?.[0]?.formattedPrice || pricesData.prices?.[0]?.price || 0;
+      const ethPrice = typeof rawPrice === 'string' ? parseFloat(rawPrice.replace(/[$,]/g, '')) : Number(rawPrice);
+      
+      if (data && data.bots) {
+        const formattedTrades = data.bots.map((bot: any) => ({
+          id: bot.walletAddress,
+          address: bot.walletAddress,
+          pair: 'ETH/USD',
+          price: ethPrice, // REAL ETH price from Pyth Network  
+          amount: bot.liquidityProvided || 0, // REAL liquidity from bot analysis
+          timestamp: new Date(bot.detectedAt).getTime(),
+          reactionTime: (bot.botScore * 10) || 0, // Use bot score as proxy for reaction time
+          classification: bot.category === 'HUMAN' ? 'good' : bot.category === 'BAD_BOT' ? 'bad' : 'pending',
+        }));
+        setTrades(formattedTrades);
+        setLastUpdate(new Date());
+        
+        // Update stats
+        setStats({
+          totalTrades: data.bots.length,
+          flagged: data.bots.filter((b: any) => b.isFlagged).length,
+          avgReaction: `${Math.round(data.bots.reduce((acc: number, b: any) => acc + (b.botScore * 10 || 0), 0) / data.bots.length) || 0}ms`,
+          badBots: data.bots.filter((b: any) => b.category === 'BAD_BOT').length,
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching bot data:', error);
+    }
+  };
 
   useEffect(() => {
-    // Simulate live trade feed
-    const generateMockTrade = (): TradeData => {
-      const pairs = ['WETH', 'USDC', 'DAI'];
-      const addresses = [
-        '0x742d...bED1',
-        '0x3f5G...f0bE',
-        '0x78e8...D12h',
-      ];
-      
-      return {
-        id: Math.random().toString(36).substring(7),
-        address: addresses[Math.floor(Math.random() * addresses.length)],
-        pair: pairs[Math.floor(Math.random() * pairs.length)],
-        price: Math.random() * 5000 + 1000,
-        amount: Math.random() * 10,
-        timestamp: Date.now(),
-        reactionTime: Math.random() * 1000,
-        classification: Math.random() > 0.7 ? 'bad' : Math.random() > 0.5 ? 'good' : 'pending',
-      };
-    };
+    // Initial fetch
+    fetchBots();
 
+    // Poll for updates every 5 seconds if not paused
     if (!isPaused) {
       const interval = setInterval(() => {
-        setTrades(prev => [generateMockTrade(), ...prev].slice(0, 50));
-      }, 3000);
+        fetchBots();
+      }, 5000);
 
       return () => clearInterval(interval);
     }
@@ -85,7 +111,9 @@ const LiveFeedPage: FC = () => {
             <h1 className="text-3xl font-bold text-white">Live Trade Feed</h1>
           </div>
           <p className="text-slate-400">
-            <span className="text-cyan-400 font-semibold">{stats.totalTrades} trades</span> • Live
+            <span className="text-cyan-400 font-semibold">{stats.totalTrades} wallets</span> • 
+            <span className="text-green-400 ml-2">● Live</span> • 
+            <span className="text-xs ml-2">Updated: {lastUpdate.toLocaleTimeString()}</span>
           </p>
         </div>
 
@@ -165,7 +193,7 @@ const LiveFeedPage: FC = () => {
               : 'text-slate-400 hover:text-white'
           }`}
         >
-          All Trades ({trades.length})
+          All Wallets ({trades.length})
         </button>
         <button
           onClick={() => setFilter('flagged')}
@@ -175,7 +203,7 @@ const LiveFeedPage: FC = () => {
               : 'text-slate-400 hover:text-white'
           }`}
         >
-          Flagged Only (1)
+          Flagged Only ({filteredTrades.filter(t => t.classification === 'bad').length})
         </button>
         <button
           onClick={() => setFilter('suspicious')}
@@ -185,7 +213,7 @@ const LiveFeedPage: FC = () => {
               : 'text-slate-400 hover:text-white'
           }`}
         >
-          Suspicious (&lt;200ms) (1)
+          Suspicious (&lt;200ms) ({filteredTrades.filter(t => t.reactionTime < 200).length})
         </button>
       </div>
 
@@ -208,7 +236,8 @@ const LiveFeedPage: FC = () => {
           {filteredTrades.length === 0 ? (
             <div className="text-center py-12 text-slate-400">
               <Activity className="w-12 h-12 mx-auto mb-4 opacity-50" />
-              <p>Waiting for trades...</p>
+              <p>Waiting for wallet data...</p>
+              <p className="text-xs mt-2">Make sure backend is running and has detected some wallets</p>
             </div>
           ) : (
             <div className="divide-y divide-slate-700">
@@ -233,13 +262,13 @@ const LiveFeedPage: FC = () => {
                     {/* Middle: Trade Details */}
                     <div className="text-center">
                       <p className="text-white font-mono text-sm">
-                        {trade.pair === 'USDC' 
-                          ? `${trade.amount.toFixed(4)} @ $${trade.price.toFixed(2)}`
-                          : `${trade.amount.toFixed(4)} @ $${trade.price.toFixed(2)}`
+                        {trade.amount < 0.0001 
+                          ? `${trade.amount.toExponential(2)} ETH @ $${trade.price.toFixed(2)}`
+                          : `${trade.amount.toFixed(6)} ETH @ $${trade.price.toFixed(2)}`
                         }
                       </p>
                       <p className="text-xs text-slate-400">
-                        Reaction: {trade.reactionTime.toFixed(0)}ms
+                        Bot Score: {trade.reactionTime.toFixed(0)}
                       </p>
                     </div>
 
@@ -261,8 +290,8 @@ const LiveFeedPage: FC = () => {
                           {trade.classification === 'bad'
                             ? 'Bad Bot'
                             : trade.classification === 'good'
-                            ? 'Good Bot'
-                            : 'Pending'}
+                            ? 'Human'
+                            : 'Suspicious'}
                         </span>
                       </div>
                     </div>
