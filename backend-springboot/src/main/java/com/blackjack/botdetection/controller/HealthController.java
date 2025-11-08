@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.blackjack.botdetection.service.MLBotDetectionService;
 import com.blackjack.botdetection.service.Web3Service;
 
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ import lombok.extern.slf4j.Slf4j;
 public class HealthController {
 
     private final Web3Service web3Service;
+    private final MLBotDetectionService mlBotDetectionService;
 
     /**
      * GET /api/health
@@ -38,13 +40,15 @@ public class HealthController {
         response.put("timestamp", Instant.now());
         response.put("service", "BlackJack Bot Detection");
         response.put("version", "1.0.0");
+        response.put("mlApiAvailable", mlBotDetectionService.isMLApiAvailable());
+        response.put("blockchainAvailable", web3Service.isBlockchainEnabled());
 
         return ResponseEntity.ok(response);
     }
 
     /**
      * GET /api/status
-     * Detailed system status including blockchain connection
+     * Detailed system status including blockchain and ML API connection
      */
     @GetMapping("/status")
     public ResponseEntity<Map<String, Object>> systemStatus() {
@@ -52,11 +56,17 @@ public class HealthController {
         
         try {
             boolean blockchainConnected = web3Service.isConnected();
+            boolean mlApiAvailable = mlBotDetectionService.isMLApiAvailable();
             
             response.put("status", "UP");
             response.put("blockchain", Map.of(
                 "connected", blockchainConnected,
-                "status", blockchainConnected ? "CONNECTED" : "DISCONNECTED"
+                "status", blockchainConnected ? "CONNECTED" : "DISCONNECTED",
+                "enabled", web3Service.isBlockchainEnabled()
+            ));
+            response.put("mlApi", Map.of(
+                "available", mlApiAvailable,
+                "status", mlApiAvailable ? "AVAILABLE" : "UNAVAILABLE"
             ));
             response.put("timestamp", Instant.now());
 

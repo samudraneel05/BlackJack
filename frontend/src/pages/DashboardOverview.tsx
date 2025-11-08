@@ -149,7 +149,8 @@ const DashboardOverview: FC = () => {
     }
   };
 
-  const formatAddress = (addr: string) => {
+  const formatAddress = (addr: string | undefined) => {
+    if (!addr) return 'Unknown';
     return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
   };
 

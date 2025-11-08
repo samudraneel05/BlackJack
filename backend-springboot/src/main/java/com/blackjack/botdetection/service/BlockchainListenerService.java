@@ -27,6 +27,8 @@ public class BlockchainListenerService {
     private final TradeService tradeService;
     private final BotDetectionService botDetectionService;
     private final UserAnalyticsService userAnalyticsService;
+    // Temporarily disabled WebSocket
+    // private final SimpMessagingTemplate messagingTemplate;
 
     private BigInteger lastProcessedBlock = BigInteger.ZERO;
 
@@ -37,6 +39,12 @@ public class BlockchainListenerService {
     @Scheduled(fixedDelay = 5000)
     @Async
     public void listenToNewBlocks() {
+        // Check if blockchain is available
+        if (!web3Service.isBlockchainEnabled()) {
+            log.trace("Blockchain listener disabled - no connection available");
+            return;
+        }
+        
         try {
             BigInteger currentBlock = web3Service.getCurrentBlockNumber();
 
@@ -160,10 +168,29 @@ public class BlockchainListenerService {
             log.info("Completed analysis for {}: Score={}, Category={}", 
                 walletAddress, bot.getBotScore(), bot.getCategory());
 
+            // Broadcast real-time update via WebSocket - TEMPORARILY DISABLED
+            // broadcastBotDetection(bot);
+
         } catch (Exception e) {
             log.error("Error analyzing wallet: {}", walletAddress, e);
         }
     }
+
+    /**
+     * Broadcast bot detection event to WebSocket clients
+     * TEMPORARILY DISABLED - Enable after WebSocket dependency is fixed
+     */
+    /*
+    private void broadcastBotDetection(DetectedBot bot) {
+        try {
+            BotDetectionEvent event = BotDetectionEvent.fromDetectedBot(bot, "NEW_BOT_DETECTED");
+            messagingTemplate.convertAndSend("/topic/bot-detections", event);
+            log.debug("Broadcasted bot detection event for wallet: {}", bot.getWalletAddress());
+        } catch (Exception e) {
+            log.error("Error broadcasting bot detection event", e);
+        }
+    }
+    */
 
     /**
      * Get last processed block number
