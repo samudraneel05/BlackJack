@@ -1,6 +1,5 @@
 import { FC, useEffect, useState } from 'react';
-import { Activity, Clock, TrendingUp, Wifi, WifiOff } from 'lucide-react';
-import { useWebSocket } from '../hooks/useWebSocket';
+import { Activity, Clock, TrendingUp } from 'lucide-react';
 
 interface TradeData {
   id: string;
@@ -24,9 +23,6 @@ const LiveFeedPage: FC = () => {
     badBots: 0,
   });
   const [lastUpdate, setLastUpdate] = useState<Date>(new Date());
-
-  // WebSocket connection for real-time updates
-  const { isConnected, lastEvent } = useWebSocket(true);
 
   // Fetch real bot data and price feeds from backend
   const fetchBots = async () => {
@@ -52,10 +48,7 @@ const LiveFeedPage: FC = () => {
           amount: bot.liquidityProvided || 0, // REAL liquidity from bot analysis
           timestamp: new Date(bot.detectedAt).getTime(),
           reactionTime: (bot.botScore * 10) || 0, // Use bot score as proxy for reaction time
-          // Updated classification logic to respect ML predictions
-          classification: bot.category === 'BAD_BOT' ? 'bad' 
-                        : (bot.category === 'GOOD_BOT' || bot.category === 'HUMAN') ? 'good'
-                        : 'pending',
+          classification: bot.category === 'HUMAN' ? 'good' : bot.category === 'BAD_BOT' ? 'bad' : 'pending',
         }));
         setTrades(formattedTrades);
         setLastUpdate(new Date());
@@ -79,22 +72,13 @@ const LiveFeedPage: FC = () => {
     // Initial fetch
     fetchBots();
 
-    // Poll for updates every 5 seconds (reduced frequency since WebSocket provides real-time updates)
+    // Poll for updates every 2 seconds (faster refresh)
     const interval = setInterval(() => {
       fetchBots();
-    }, 5000);
+    }, 2000);
 
     return () => clearInterval(interval);
   }, []);
-
-  // Handle WebSocket events for real-time updates
-  useEffect(() => {
-    if (lastEvent) {
-      console.log('📡 New bot detection event:', lastEvent);
-      // Trigger immediate refresh when new bot detected
-      fetchBots();
-    }
-  }, [lastEvent]);
 
   const filteredTrades = trades.filter(trade => {
     if (filter === 'all') return true;
@@ -125,24 +109,10 @@ const LiveFeedPage: FC = () => {
           <div className="flex items-center gap-3 mb-2">
             <Activity className="w-8 h-8 text-white/70" />
             <h1 className="text-3xl font-bold text-white">Live Trade Feed</h1>
-            {/* WebSocket Connection Status */}
-            {isConnected ? (
-              <div className="flex items-center gap-2 px-3 py-1 bg-green-500/20 rounded-full">
-                <Wifi className="w-4 h-4 text-green-400" />
-                <span className="text-xs text-green-400 font-medium">Real-time</span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 px-3 py-1 bg-yellow-500/20 rounded-full">
-                <WifiOff className="w-4 h-4 text-yellow-400" />
-                <span className="text-xs text-yellow-400 font-medium">Polling</span>
-              </div>
-            )}
           </div>
-          <p className="text-white-50">
+          <p className="text-white/50">
             <span className="text-white/70 font-semibold">{stats.totalTrades} wallets</span> • 
-            <span className={`ml-2 ${isConnected ? 'text-green-400' : 'text-yellow-400'}`}>
-              ● {isConnected ? 'Live' : 'Polling'}
-            </span> • 
+            <span className="text-green-400 ml-2">● Live</span> • 
             <span className="text-xs ml-2">Updated: {lastUpdate.toLocaleTimeString()}</span>
           </p>
         </div>
@@ -226,25 +196,14 @@ const LiveFeedPage: FC = () => {
       </div>
 
       {/* Live Feed Info Banner */}
-      <div className={`border rounded-lg p-4 ${
-        isConnected 
-          ? 'bg-green-500/10 border-green-500/30' 
-          : 'bg-white/10/10 border-white/30/30'
-      }`}>
+      <div className="bg-white/10/10 border border-white/30/30 rounded-lg p-4">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
-            <div className={`w-2 h-2 rounded-full animate-pulse ${
-              isConnected ? 'bg-green-400' : 'bg-white/70'
-            }`}></div>
-            {isConnected ? <Wifi className="w-5 h-5 text-green-400" /> : <Activity className="w-5 h-5 text-white-70" />}
+            <div className="w-2 h-2 bg-white/70 rounded-full animate-pulse"></div>
+            <Activity className="w-5 h-5 text-white/70" />
           </div>
-          <p className={`text-sm font-medium ${
-            isConnected ? 'text-green-400' : 'text-white-70'
-          }`}>
-            {isConnected 
-              ? '🚀 Real-time updates via WebSocket • ML-powered bot detection' 
-              : 'Polling mode • Updates every 5 seconds'
-            }
+          <p className="text-white/70 text-sm font-medium">
+            Live feed active • Updates every 2 seconds
           </p>
         </div>
       </div>

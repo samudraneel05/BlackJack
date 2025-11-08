@@ -9,6 +9,7 @@ import ProfilePage from './pages/ProfilePage';
 import SettingsPage from './pages/SettingsPage';
 import MainLayout from './layouts/MainLayout';
 import DashboardOverview from './pages/DashboardOverview';
+import CommandCenter from './pages/CommandCenter';
 import LiveFeedPage from './pages/LiveFeedPage';
 import DetectedBotsPage from './pages/DetectedBotsPage';
 import ScannerPage from './pages/ScannerPage';
@@ -26,6 +27,14 @@ function App() {
           {/* Protected routes with MainLayout (includes Sidebar) */}
           <Route
             path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <CommandCenter />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard-old"
             element={
               <ProtectedRoute>
                 <MainLayout>
