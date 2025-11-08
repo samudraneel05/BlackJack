@@ -1,6 +1,8 @@
 import { FC, useEffect, useState } from 'react';
 import { Activity, Shield, AlertTriangle, Users, TrendingUp, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { CursorGlow } from '../components/ui/cursor-glow';
+import { GlowingEffect } from '../components/ui/glowing-effect';
 
 interface StatsData {
   totalScanned: number;
@@ -85,27 +87,23 @@ const DashboardOverview: FC = () => {
     return () => clearInterval(interval);
   }, []);
 
-  const StatCard = ({ icon, label, value, sublabel, color }: any) => {
-    const colorClasses: Record<string, string> = {
-      blue: 'bg-blue-500/10',
-      purple: 'bg-purple-500/10',
-      red: 'bg-red-500/10',
-      green: 'bg-green-500/10',
-    };
-
+  const StatCard = ({ icon, label, value, sublabel }: any) => {
     // Handle undefined or null values
     const displayValue = value !== undefined && value !== null ? value : 0;
 
     return (
-      <div className="bg-slate-800/40 backdrop-blur border border-slate-700 rounded-xl p-6 hover:border-cyan-500/50 transition-all">
-        <div className="flex items-center justify-between mb-4">
-          <div className={`p-3 rounded-lg ${colorClasses[color] || 'bg-slate-500/10'}`}>
-            {icon}
+      <div className="relative">
+        <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
+        <div className="relative bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6 hover:border-cyan-500/30 transition-all">
+          <div className="flex items-center justify-between mb-4">
+            <div className="p-3 rounded-lg bg-white/5">
+              {icon}
+            </div>
           </div>
+          <h3 className="text-3xl font-bold text-white mb-1">{displayValue.toLocaleString()}</h3>
+          <p className="text-white/50 text-sm">{label}</p>
+          {sublabel && <p className="text-xs text-white/30 mt-1">{sublabel}</p>}
         </div>
-        <h3 className="text-3xl font-bold text-white mb-1">{displayValue.toLocaleString()}</h3>
-        <p className="text-slate-400 text-sm">{label}</p>
-        {sublabel && <p className="text-xs text-slate-500 mt-1">{sublabel}</p>}
       </div>
     );
   };
@@ -154,14 +152,16 @@ const DashboardOverview: FC = () => {
   };
 
   return (
-    <div className="p-8 space-y-8">
+    <div className="min-h-screen bg-black text-white p-8 space-y-8 [font-family:'Inter',sans-serif]">
+      <CursorGlow />
+      
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white mb-2">Bot Detection Dashboard</h1>
-          <p className="text-slate-400">Real-time monitoring and classification of blockchain traders</p>
+          <h1 className="text-3xl font-bold mb-2">Bot Detection Dashboard</h1>
+          <p className="text-white/50">Real-time monitoring and classification of blockchain traders</p>
           {lastUpdated && (
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-white/30 mt-1">
               Last updated: {lastUpdated.toLocaleTimeString()}
             </p>
           )}
@@ -169,10 +169,10 @@ const DashboardOverview: FC = () => {
         <button
           onClick={handleManualRefresh}
           disabled={refreshing}
-          className="flex items-center gap-2 px-4 py-2 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/20 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <RefreshCw className={`w-4 h-4 text-cyan-400 ${refreshing ? 'animate-spin' : ''}`} />
-          <span className="text-cyan-400 text-sm font-medium">
+          <RefreshCw className={`w-4 h-4 text-white/60 ${refreshing ? 'animate-spin' : ''}`} />
+          <span className="text-white/80 text-sm font-medium">
             {refreshing ? 'Refreshing...' : 'Refresh'}
           </span>
         </button>
@@ -181,42 +181,40 @@ const DashboardOverview: FC = () => {
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard
-          icon={<Users className="w-6 h-6 text-blue-400" />}
+          icon={<Users className="w-6 h-6 text-white/70" />}
           label="Total Scanned"
           value={stats.totalScanned}
           sublabel="All analyzed wallets"
-          color="blue"
         />
         <StatCard
-          icon={<Activity className="w-6 h-6 text-purple-400" />}
+          icon={<Activity className="w-6 h-6 text-white/60" />}
           label="Bots Detected"
           value={stats.botsDetected}
           sublabel={`${stats.goodBots} good + ${stats.badBots} bad`}
-          color="purple"
         />
         <StatCard
-          icon={<AlertTriangle className="w-6 h-6 text-red-400" />}
+          icon={<AlertTriangle className="w-6 h-6 text-white/50" />}
           label="Bad Bots"
           value={stats.badBots}
           sublabel="Manipulative & front-running"
-          color="red"
         />
         <StatCard
-          icon={<Shield className="w-6 h-6 text-green-400" />}
+          icon={<Shield className="w-6 h-6 text-white/50" />}
           label="Good Bots"
           value={stats.goodBots}
           sublabel="Market makers & arbitrage"
-          color="green"
         />
       </div>
 
       {/* Classification Breakdown & Quick Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Classification Breakdown */}
-        <div className="bg-slate-800/40 backdrop-blur border border-slate-700 rounded-xl p-6">
-          <h2 className="text-xl font-bold text-white mb-6">Classification Breakdown</h2>
-          
-          <div className="space-y-4">
+        <div className="relative">
+          <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
+          <div className="relative bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6">
+            <h2 className="text-xl font-bold mb-6">Classification Breakdown</h2>
+            
+            <div className="space-y-4">
             {/* Calculate totals */}
             {(() => {
               const total = stats.totalScanned || (stats.goodBots + stats.badBots) || 1; // Avoid division by zero
@@ -234,42 +232,42 @@ const DashboardOverview: FC = () => {
                 <>
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-slate-300">Human</span>
-                      <span className="text-white font-mono">{humans.toLocaleString()} ({humanPct}%)</span>
+                      <span className="text-white/60">Human</span>
+                      <span className="text-white font-mono text-sm">{humans.toLocaleString()} ({humanPct}%)</span>
                     </div>
-                    <div className="w-full bg-slate-700 rounded-full h-2">
-                      <div className="bg-cyan-500 h-2 rounded-full" style={{ width: `${humanPct}%` }}></div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-slate-300">Good Bot</span>
-                      <span className="text-white font-mono">{goodBots.toLocaleString()} ({goodPct}%)</span>
-                    </div>
-                    <div className="w-full bg-slate-700 rounded-full h-2">
-                      <div className="bg-green-500 h-2 rounded-full" style={{ width: `${goodPct}%` }}></div>
+                    <div className="w-full bg-white/10 rounded-full h-2">
+                      <div className="bg-white/70 h-2 rounded-full" style={{ width: `${humanPct}%` }}></div>
                     </div>
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-slate-300">Bad Bot</span>
-                      <span className="text-white font-mono">{badBots.toLocaleString()} ({badPct}%)</span>
+                      <span className="text-white/60">Good Bot</span>
+                      <span className="text-white font-mono text-sm">{goodBots.toLocaleString()} ({goodPct}%)</span>
                     </div>
-                    <div className="w-full bg-slate-700 rounded-full h-2">
-                      <div className="bg-red-500 h-2 rounded-full" style={{ width: `${badPct}%` }}></div>
+                    <div className="w-full bg-white/10 rounded-full h-2">
+                      <div className="bg-white/50 h-2 rounded-full" style={{ width: `${goodPct}%` }}></div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-white/60">Bad Bot</span>
+                      <span className="text-white font-mono text-sm">{badBots.toLocaleString()} ({badPct}%)</span>
+                    </div>
+                    <div className="w-full bg-white/10 rounded-full h-2">
+                      <div className="bg-white/30 h-2 rounded-full" style={{ width: `${badPct}%` }}></div>
                     </div>
                   </div>
 
                   {pending > 0 && (
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-slate-300">Pending</span>
-                        <span className="text-white font-mono">{pending.toLocaleString()} ({pendingPct}%)</span>
+                        <span className="text-white/60">Pending</span>
+                        <span className="text-white font-mono text-sm">{pending.toLocaleString()} ({pendingPct}%)</span>
                       </div>
-                      <div className="w-full bg-slate-700 rounded-full h-2">
-                        <div className="bg-yellow-500 h-2 rounded-full" style={{ width: `${pendingPct}%` }}></div>
+                      <div className="w-full bg-white/10 rounded-full h-2">
+                        <div className="bg-white/20 h-2 rounded-full" style={{ width: `${pendingPct}%` }}></div>
                       </div>
                     </div>
                   )}
@@ -277,90 +275,96 @@ const DashboardOverview: FC = () => {
               );
             })()}
           </div>
+          </div>
         </div>
 
         {/* Quick Actions */}
-        <div className="bg-slate-800/40 backdrop-blur border border-slate-700 rounded-xl p-6">
-          <h2 className="text-xl font-bold text-white mb-6">Quick Actions</h2>
-          
-          <div className="space-y-4">
-            <Link
-              to="/scanner"
-              className="block p-4 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/20 rounded-lg transition-all"
-            >
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-white font-semibold mb-1">Scan Address</h3>
-                  <p className="text-sm text-slate-400">Analyze any address for bot behavior</p>
+        <div className="relative">
+          <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
+          <div className="relative bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6">
+            <h2 className="text-xl font-bold mb-6">Quick Actions</h2>
+            
+            <div className="space-y-4">
+              <Link
+                to="/scanner"
+                className="block p-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-all"
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-white font-semibold mb-1">Scan Address</h3>
+                    <p className="text-sm text-white/50">Analyze any address for bot behavior</p>
+                  </div>
+                  <TrendingUp className="w-5 h-5 text-white/50" />
                 </div>
-                <TrendingUp className="w-5 h-5 text-cyan-400" />
-              </div>
-            </Link>
+              </Link>
 
-            <Link
-              to="/detected-bots"
-              className="block p-4 bg-slate-700/50 hover:bg-slate-700 border border-slate-600 rounded-lg transition-all"
-            >
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-white font-semibold mb-1">View All Detections</h3>
-                  <p className="text-sm text-slate-400">Browse complete list of detected bots</p>
+              <Link
+                to="/detected-bots"
+                className="block p-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-all"
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-white font-semibold mb-1">View All Detections</h3>
+                    <p className="text-sm text-white/50">Browse complete list of detected bots</p>
+                  </div>
+                  <Shield className="w-5 h-5 text-white/50" />
                 </div>
-                <Shield className="w-5 h-5 text-slate-400" />
-              </div>
-            </Link>
+              </Link>
 
-            <Link
-              to="/live-feed"
-              className="block p-4 bg-slate-700/50 hover:bg-slate-700 border border-slate-600 rounded-lg transition-all"
-            >
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-white font-semibold mb-1">Live Trade Feed</h3>
-                  <p className="text-sm text-slate-400">Monitor blockchain trades in real-time</p>
+              <Link
+                to="/live-feed"
+                className="block p-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-all"
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-white font-semibold mb-1">Live Trade Feed</h3>
+                    <p className="text-sm text-white/50">Monitor blockchain trades in real-time</p>
                 </div>
-                <Activity className="w-5 h-5 text-slate-400" />
+                <Activity className="w-5 h-5 text-white/50" />
               </div>
             </Link>
+          </div>
           </div>
         </div>
       </div>
 
       {/* Recent Detections */}
-      <div className="bg-slate-800/40 backdrop-blur border border-slate-700 rounded-xl p-6">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-white">Recent Detections</h2>
-          <Link to="/detected-bots" className="text-cyan-400 hover:text-cyan-300 text-sm font-medium">
-            View All →
-          </Link>
-        </div>
+      <div className="relative">
+        <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
+        <div className="relative bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-xl font-bold">Recent Detections</h2>
+            <Link to="/detected-bots" className="text-white/50 hover:text-white/80 text-sm font-medium">
+              View All →
+            </Link>
+          </div>
 
-        {loading ? (
-          <div className="text-center py-8 text-slate-400">Loading...</div>
-        ) : recentDetections.length === 0 ? (
-          <div className="text-center py-8 text-slate-400">No recent detections</div>
-        ) : (
-          <div className="space-y-3">
-            {recentDetections.map((bot, idx) => {
-              const isBadBot = bot.category === 'bad' || bot.score >= 60;
-              return (
-                <div
-                  key={bot.address || bot.user || idx}
-                  className="flex items-center justify-between p-4 bg-slate-700/30 rounded-lg border border-slate-600"
-                >
-                  <div className="flex items-center gap-4">
-                    <div className={`p-2 rounded-lg ${isBadBot ? 'bg-red-500/10' : 'bg-green-500/10'}`}>
-                      {isBadBot ? (
-                        <AlertTriangle className="w-5 h-5 text-red-400" />
-                      ) : (
-                        <Shield className="w-5 h-5 text-green-400" />
-                      )}
-                    </div>
+          {loading ? (
+            <div className="text-center py-8 text-white/50">Loading...</div>
+          ) : recentDetections.length === 0 ? (
+            <div className="text-center py-8 text-white/50">No recent detections</div>
+          ) : (
+            <div className="space-y-3">
+              {recentDetections.map((bot, idx) => {
+                const isBadBot = bot.category === 'bad' || bot.score >= 60;
+                return (
+                  <div
+                    key={bot.address || bot.user || idx}
+                    className="flex items-center justify-between p-4 bg-white/5 rounded-lg border border-white/10"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className={`p-2 rounded-lg ${isBadBot ? 'bg-red-500/10' : 'bg-green-500/10'}`}>
+                        {isBadBot ? (
+                          <AlertTriangle className="w-5 h-5 text-red-400" />
+                        ) : (
+                          <Shield className="w-5 h-5 text-green-400" />
+                        )}
+                      </div>
                     <div>
                       <p className="text-white font-mono text-sm">
                         {formatAddress(bot.address || bot.user)}
                       </p>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-white/50">
                         {bot.signals?.[0] || 'Front-running detected with consistent sub-100ms reactions'}
                       </p>
                     </div>
@@ -371,7 +375,7 @@ const DashboardOverview: FC = () => {
                     }`}>
                       {isBadBot ? 'Bad Bot' : 'Good Bot'}
                     </span>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-xs text-white/30 mt-1">
                       Score: {bot.score || 87}
                     </p>
                   </div>
@@ -380,6 +384,7 @@ const DashboardOverview: FC = () => {
             })}
           </div>
         )}
+        </div>
       </div>
     </div>
   );

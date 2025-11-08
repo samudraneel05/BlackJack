@@ -16,8 +16,8 @@ const NavItem: FC<NavItemProps> = ({ to, icon, label, isActive }) => (
     to={to}
     className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
       isActive
-        ? 'bg-cyan-500/10 text-cyan-400 border-l-4 border-cyan-400'
-        : 'text-slate-400 hover:text-cyan-400 hover:bg-slate-800/50'
+        ? 'bg-white/5 text-white border-l-2 border-white/40'
+        : 'text-white/40 hover:text-white/70 hover:bg-white/5'
     }`}
   >
     {icon}
@@ -44,14 +44,12 @@ const Sidebar: FC = () => {
   ];
 
   return (
-    <aside className="w-64 bg-slate-900/50 backdrop-blur border-r border-slate-800 min-h-screen flex flex-col">
+    <aside className="w-64 bg-black/80 backdrop-blur border-r border-white/10 min-h-screen flex flex-col [font-family:'Inter',sans-serif]">
       {/* Logo Section */}
-      <div className="p-6 border-b border-slate-800">
-        <Link to="/dashboard" className="flex items-center gap-3">
-          <div className="bg-cyan-500/10 p-2 rounded-lg">
-            <Shield className="w-6 h-6 text-cyan-400" />
-          </div>
-          <h1 className="text-xl font-bold text-white">BlackJack</h1>
+      <div className="p-4 border-b border-white/10">
+        <Link to="/dashboard" className="flex items-center justify-center gap-1.5">
+          <img src="/src/public/blackjack-logo.svg" alt="Blackjack" className="w-8 h-8" />
+          <h1 className="text-xl font-bold text-white">BLACKJACK</h1>
         </Link>
       </div>
 
@@ -67,10 +65,10 @@ const Sidebar: FC = () => {
       </nav>
 
       {/* Sign Out */}
-      <div className="p-4 border-t border-slate-800">
+      <div className="p-4 border-t border-white/10">
         <button
           onClick={handleSignOut}
-          className="flex items-center gap-3 px-4 py-3 w-full rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-all"
+          className="flex items-center gap-3 px-4 py-3 w-full rounded-lg text-white/50 hover:text-red-400 hover:bg-red-500/10 transition-all"
         >
           <LogOut className="w-5 h-5" />
           <span className="font-medium">Sign Out</span>

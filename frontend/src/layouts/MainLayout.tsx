@@ -62,24 +62,24 @@ const MainLayout: FC<MainLayoutProps> = ({ children }) => {
   };
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+    <div className="flex min-h-screen bg-black [font-family:'Inter',sans-serif]">
       {/* Sidebar */}
       <Sidebar />
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col">
         {/* Top Header */}
-        <header className="bg-slate-900/50 backdrop-blur border-b border-slate-800 px-8 py-4">
+        <header className="bg-black/80 backdrop-blur border-b border-white/10 px-8 py-4">
           <div className="flex items-center justify-between">
             {/* Market Ticker */}
             <div className="flex items-center gap-6 text-sm">
               <div className="flex items-center gap-2">
                 <Activity className="w-4 h-4 text-green-400" />
-                <span className="text-slate-400">Live</span>
+                <span className="text-white/50">Live</span>
               </div>
               {prices.map((price, index) => (
                 <div key={index} className="flex items-center gap-2">
-                  <span className="text-slate-500">{price.symbol}</span>
+                  <span className="text-white/40">{price.symbol}</span>
                   <span className="text-white font-mono">
                     ${price.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
@@ -93,30 +93,30 @@ const MainLayout: FC<MainLayoutProps> = ({ children }) => {
             {/* User Section */}
             <div className="flex items-center gap-4">
               {/* Notification Icon */}
-              <button className="relative p-2 rounded-lg hover:bg-slate-800/50 transition-colors">
-                <Bell className="w-5 h-5 text-slate-400" />
-                <span className="absolute top-1 right-1 w-2 h-2 bg-cyan-400 rounded-full"></span>
+              <button className="relative p-2 rounded-lg hover:bg-white/5 transition-colors">
+                <Bell className="w-5 h-5 text-white/50" />
+                <span className="absolute top-1 right-1 w-2 h-2 bg-white rounded-full"></span>
               </button>
 
               {/* User Profile Button */}
-              <button className="flex items-center gap-3 px-4 py-2 bg-slate-800 rounded-lg hover:bg-slate-700 transition-colors">
-                <User className="w-5 h-5 text-cyan-400" />
+              <button className="flex items-center gap-3 px-4 py-2 bg-white/5 rounded-lg hover:bg-white/10 transition-colors border border-white/10">
+                <User className="w-5 h-5 text-white/60" />
               </button>
 
               {/* Wallet Address */}
               {walletAddress && (
                 <button
                   onClick={copyAddress}
-                  className="flex items-center gap-3 px-4 py-2 bg-slate-800 rounded-lg hover:bg-slate-700 transition-colors cursor-pointer group"
+                  className="flex items-center gap-3 px-4 py-2 bg-white/5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer group border border-white/10"
                   title="Click to copy full address"
                 >
-                  <Wallet className="w-5 h-5 text-cyan-400" />
+                  <Wallet className="w-5 h-5 text-white/60" />
                   <div className="text-left">
                     <p className="text-white font-mono text-sm">
                       {formatAddress(walletAddress)}
                     </p>
                     {subscription && (
-                      <p className="text-xs text-green-400">
+                      <p className="text-xs text-white/50">
                         {subscription.tier.toUpperCase()} • Active
                       </p>
                     )}
@@ -124,7 +124,7 @@ const MainLayout: FC<MainLayoutProps> = ({ children }) => {
                   {copied ? (
                     <Check className="w-4 h-4 text-green-400" />
                   ) : (
-                    <Copy className="w-4 h-4 text-slate-400 group-hover:text-cyan-400 transition-colors" />
+                    <Copy className="w-4 h-4 text-white/40 group-hover:text-white/70 transition-colors" />
                   )}
                 </button>
               )}

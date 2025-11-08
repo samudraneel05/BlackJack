@@ -102,16 +102,16 @@ const LiveFeedPage: FC = () => {
   };
 
   return (
-    <div className="p-8 space-y-6">
+    <div className="p-8 space-y-6 [font-family:'Inter',sans-serif]">
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-3 mb-2">
-            <Activity className="w-8 h-8 text-cyan-400" />
+            <Activity className="w-8 h-8 text-white/70" />
             <h1 className="text-3xl font-bold text-white">Live Trade Feed</h1>
           </div>
-          <p className="text-slate-400">
-            <span className="text-cyan-400 font-semibold">{stats.totalTrades} wallets</span> • 
+          <p className="text-white/50">
+            <span className="text-white/70 font-semibold">{stats.totalTrades} wallets</span> • 
             <span className="text-green-400 ml-2">● Live</span> • 
             <span className="text-xs ml-2">Updated: {lastUpdate.toLocaleTimeString()}</span>
           </p>
@@ -120,40 +120,40 @@ const LiveFeedPage: FC = () => {
 
       {/* Stats Bar */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-slate-800/40 backdrop-blur border border-slate-700 rounded-lg p-4">
+        <div className="bg-white/5 backdrop-blur border border-white/10 rounded-lg p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-slate-400 text-sm mb-1">Total Trades</p>
+              <p className="text-white/50 text-sm mb-1">Total Trades</p>
               <p className="text-2xl font-bold text-white">{stats.totalTrades}</p>
             </div>
-            <Activity className="w-8 h-8 text-blue-400" />
+            <Activity className="w-8 h-8 text-white/60" />
           </div>
         </div>
 
-        <div className="bg-slate-800/40 backdrop-blur border border-slate-700 rounded-lg p-4">
+        <div className="bg-white/5 backdrop-blur border border-white/10 rounded-lg p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-slate-400 text-sm mb-1">Flagged</p>
+              <p className="text-white/50 text-sm mb-1">Flagged</p>
               <p className="text-2xl font-bold text-white">{stats.flagged}</p>
             </div>
             <TrendingUp className="w-8 h-8 text-red-400" />
           </div>
         </div>
 
-        <div className="bg-slate-800/40 backdrop-blur border border-slate-700 rounded-lg p-4">
+        <div className="bg-white/5 backdrop-blur border border-white/10 rounded-lg p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-slate-400 text-sm mb-1">Avg Reaction</p>
+              <p className="text-white/50 text-sm mb-1">Avg Reaction</p>
               <p className="text-2xl font-bold text-white">{stats.avgReaction}</p>
             </div>
             <Clock className="w-8 h-8 text-yellow-400" />
           </div>
         </div>
 
-        <div className="bg-slate-800/40 backdrop-blur border border-slate-700 rounded-lg p-4">
+        <div className="bg-white/5 backdrop-blur border border-white/10 rounded-lg p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-slate-400 text-sm mb-1">Bad Bots</p>
+              <p className="text-white/50 text-sm mb-1">Bad Bots</p>
               <p className="text-2xl font-bold text-white">{stats.badBots}</p>
             </div>
             <Activity className="w-8 h-8 text-red-400" />
@@ -162,13 +162,13 @@ const LiveFeedPage: FC = () => {
       </div>
 
       {/* Filter Tabs */}
-      <div className="bg-slate-800/40 backdrop-blur border border-slate-700 rounded-lg p-1 inline-flex gap-1">
+      <div className="bg-white/5 backdrop-blur border border-white/10 rounded-lg p-1 inline-flex gap-1">
         <button
           onClick={() => setFilter('all')}
           className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
             filter === 'all'
-              ? 'bg-cyan-500 text-white'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-white/10 text-white'
+              : 'text-white/50 hover:text-white'
           }`}
         >
           All Wallets ({trades.length})
@@ -178,7 +178,7 @@ const LiveFeedPage: FC = () => {
           className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
             filter === 'flagged'
               ? 'bg-red-500 text-white'
-              : 'text-slate-400 hover:text-white'
+              : 'text-white/50 hover:text-white'
           }`}
         >
           Flagged Only ({filteredTrades.filter(t => t.classification === 'bad').length})
@@ -188,7 +188,7 @@ const LiveFeedPage: FC = () => {
           className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
             filter === 'suspicious'
               ? 'bg-yellow-500 text-white'
-              : 'text-slate-400 hover:text-white'
+              : 'text-white/50 hover:text-white'
           }`}
         >
           Suspicious (&lt;200ms) ({filteredTrades.filter(t => t.reactionTime < 200).length})
@@ -196,29 +196,29 @@ const LiveFeedPage: FC = () => {
       </div>
 
       {/* Live Feed Info Banner */}
-      <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-4">
+      <div className="bg-white/10/10 border border-white/30/30 rounded-lg p-4">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
-            <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div>
-            <Activity className="w-5 h-5 text-cyan-400" />
+            <div className="w-2 h-2 bg-white/70 rounded-full animate-pulse"></div>
+            <Activity className="w-5 h-5 text-white/70" />
           </div>
-          <p className="text-cyan-400 text-sm font-medium">
+          <p className="text-white/70 text-sm font-medium">
             Live feed active • Updates every 2 seconds
           </p>
         </div>
       </div>
 
       {/* Trade Feed */}
-      <div className="bg-slate-800/40 backdrop-blur border border-slate-700 rounded-xl overflow-hidden">
+      <div className="bg-white/5 backdrop-blur border border-white/10 rounded-xl overflow-hidden">
         <div className="max-h-[600px] overflow-y-auto">
           {loading ? (
-            <div className="text-center py-12 text-slate-400">
+            <div className="text-center py-12 text-white/50">
               <Activity className="w-12 h-12 mx-auto mb-4 opacity-50 animate-pulse" />
               <p>Loading wallet data...</p>
               <p className="text-xs mt-2">Fetching from backend...</p>
             </div>
           ) : filteredTrades.length === 0 ? (
-            <div className="text-center py-12 text-slate-400">
+            <div className="text-center py-12 text-white/50">
               <Activity className="w-12 h-12 mx-auto mb-4 opacity-50" />
               <p>Waiting for wallet data...</p>
               <p className="text-xs mt-2">Make sure backend is running and has detected some wallets</p>
@@ -228,7 +228,7 @@ const LiveFeedPage: FC = () => {
               {filteredTrades.map((trade) => (
                 <div
                   key={trade.id}
-                  className={`p-4 hover:bg-slate-700/30 transition-all ${
+                  className={`p-4 hover:bg-white/10/30 transition-all ${
                     trade.classification === 'bad' ? 'bg-red-500/5 border-l-4 border-red-500' : ''
                   }`}
                 >
@@ -239,7 +239,7 @@ const LiveFeedPage: FC = () => {
                         <p className="text-white font-mono text-sm mb-1">
                           {formatAddress(trade.address)}
                         </p>
-                        <p className="text-xs text-slate-400">{trade.pair}</p>
+                        <p className="text-xs text-white/50">{trade.pair}</p>
                       </div>
                     </div>
 
@@ -251,7 +251,7 @@ const LiveFeedPage: FC = () => {
                           : `${trade.amount.toFixed(6)} ETH @ $${trade.price.toFixed(2)}`
                         }
                       </p>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-white/50">
                         Bot Score: {trade.reactionTime.toFixed(0)}
                       </p>
                     </div>
@@ -259,7 +259,7 @@ const LiveFeedPage: FC = () => {
                     {/* Right: Classification & Time */}
                     <div className="text-right flex items-center gap-3">
                       <div>
-                        <p className="text-xs text-slate-500 mb-1">
+                        <p className="text-xs text-white/40 mb-1">
                           {formatTime(trade.timestamp)}
                         </p>
                         <span

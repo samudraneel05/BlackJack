@@ -20,12 +20,12 @@ export function StatsCard({ value, label, description, icon }: StatsCardProps) {
       />
       <div className="relative flex h-full flex-col gap-3 overflow-hidden rounded-xl border border-white/10 bg-black/40 backdrop-blur-xl p-6 shadow-2xl">
         {icon && (
-          <div className="w-fit rounded-lg border border-cyan-500/20 bg-cyan-500/10 p-2">
+          <div className="w-fit rounded-lg border border-white/10 bg-white/5 p-2">
             {icon}
           </div>
         )}
         <div className="flex flex-col gap-1.5">
-          <div className="text-3xl md:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-br from-cyan-400 via-blue-400 to-purple-400 [font-family:'Inter',sans-serif]">
+          <div className="text-3xl md:text-4xl font-bold text-white/90 [font-family:'Inter',sans-serif]">
             {value}
           </div>
           <div className="text-sm font-semibold text-white tracking-tight [font-family:'Inter',sans-serif]">

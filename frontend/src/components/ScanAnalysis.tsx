@@ -81,7 +81,7 @@ export default function ScanAnalysis() {
 
   if (!stats) {
     return (
-      <div className="bg-slate-900/50 backdrop-blur border border-slate-800 rounded-xl p-8">
+      <div className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-8">
         <div className="text-center text-slate-500">
           <BarChart3 className="w-12 h-12 mx-auto mb-3 opacity-50" />
           <p>No scan data available</p>
@@ -92,27 +92,27 @@ export default function ScanAnalysis() {
   }
 
   return (
-    <div className="bg-slate-900/50 backdrop-blur border border-slate-800 rounded-xl p-6">
+    <div className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <BarChart3 className="w-6 h-6 text-cyan-400" />
+          <BarChart3 className="w-6 h-6 text-white/70" />
           <h3 className="text-xl font-bold text-white">Scan Analysis</h3>
         </div>
         <button
           onClick={loadScanAnalysis}
-          className="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors"
+          className="p-2 bg-white/5 hover:bg-white/10 rounded-lg transition-colors"
           title="Refresh analysis"
         >
-          <RefreshCw className="w-4 h-4 text-slate-400" />
+          <RefreshCw className="w-4 h-4 text-white/50" />
         </button>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         {/* Total Scanned */}
-        <div className="p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+        <div className="p-4 bg-white/5 rounded-lg border border-white/10">
           <div className="flex items-center gap-2 mb-2">
-            <Target className="w-4 h-4 text-cyan-400" />
-            <p className="text-xs text-slate-400">Total Scanned</p>
+            <Target className="w-4 h-4 text-white/70" />
+            <p className="text-xs text-white/50">Total Scanned</p>
           </div>
           <p className="text-2xl font-bold text-white">{stats.totalScanned}</p>
         </div>
@@ -121,44 +121,44 @@ export default function ScanAnalysis() {
         <div className="p-4 bg-green-500/10 rounded-lg border border-green-500/20">
           <div className="flex items-center gap-2 mb-2">
             <CheckCircle className="w-4 h-4 text-green-400" />
-            <p className="text-xs text-slate-400">Accuracy</p>
+            <p className="text-xs text-white/50">Accuracy</p>
           </div>
           <p className="text-2xl font-bold text-green-400">{stats.accuracy.toFixed(1)}%</p>
         </div>
 
         {/* Detection Rate */}
-        <div className="p-4 bg-blue-500/10 rounded-lg border border-blue-500/20">
+        <div className="p-4 bg-white/5 rounded-lg border border-white/10">
           <div className="flex items-center gap-2 mb-2">
-            <TrendingUp className="w-4 h-4 text-blue-400" />
-            <p className="text-xs text-slate-400">Detection Rate</p>
+            <TrendingUp className="w-4 h-4 text-white/70" />
+            <p className="text-xs text-white/50">Detection Rate</p>
           </div>
-          <p className="text-2xl font-bold text-blue-400">{stats.detectionRate.toFixed(1)}%</p>
+          <p className="text-2xl font-bold text-white/90">{stats.detectionRate.toFixed(1)}%</p>
         </div>
 
         {/* Avg Bot Score */}
-        <div className="p-4 bg-purple-500/10 rounded-lg border border-purple-500/20">
+        <div className="p-4 bg-white/5 rounded-lg border border-white/10">
           <div className="flex items-center gap-2 mb-2">
-            <BarChart3 className="w-4 h-4 text-purple-400" />
-            <p className="text-xs text-slate-400">Avg Score</p>
+            <BarChart3 className="w-4 h-4 text-white/70" />
+            <p className="text-xs text-white/50">Avg Score</p>
           </div>
-          <p className="text-2xl font-bold text-purple-400">{stats.avgBotScore.toFixed(1)}</p>
+          <p className="text-2xl font-bold text-white/90">{stats.avgBotScore.toFixed(1)}</p>
         </div>
       </div>
 
       {/* Category Breakdown */}
       <div className="space-y-3">
-        <h4 className="text-sm font-semibold text-slate-400 mb-3">Category Distribution</h4>
+        <h4 className="text-sm font-semibold text-white/50 mb-3">Category Distribution</h4>
         
         {/* Humans */}
         <div className="flex items-center gap-3">
           <div className="flex-1">
             <div className="flex items-center justify-between mb-1">
               <span className="text-sm text-slate-300">Humans</span>
-              <span className="text-sm text-slate-400">
+              <span className="text-sm text-white/50">
                 {stats.humans} ({((stats.humans / stats.totalScanned) * 100).toFixed(1)}%)
               </span>
             </div>
-            <div className="w-full bg-slate-800 rounded-full h-2">
+            <div className="w-full bg-white/5 rounded-full h-2">
               <div
                 className="bg-green-500 h-2 rounded-full transition-all"
                 style={{ width: `${(stats.humans / stats.totalScanned) * 100}%` }}
@@ -172,13 +172,13 @@ export default function ScanAnalysis() {
           <div className="flex-1">
             <div className="flex items-center justify-between mb-1">
               <span className="text-sm text-slate-300">Good Bots</span>
-              <span className="text-sm text-slate-400">
+              <span className="text-sm text-white/50">
                 {stats.goodBots} ({((stats.goodBots / stats.totalScanned) * 100).toFixed(1)}%)
               </span>
             </div>
-            <div className="w-full bg-slate-800 rounded-full h-2">
+            <div className="w-full bg-white/5 rounded-full h-2">
               <div
-                className="bg-blue-500 h-2 rounded-full transition-all"
+                className="bg-green-500 h-2 rounded-full transition-all"
                 style={{ width: `${(stats.goodBots / stats.totalScanned) * 100}%` }}
               />
             </div>
@@ -190,11 +190,11 @@ export default function ScanAnalysis() {
           <div className="flex-1">
             <div className="flex items-center justify-between mb-1">
               <span className="text-sm text-slate-300">Suspicious</span>
-              <span className="text-sm text-slate-400">
+              <span className="text-sm text-white/50">
                 {stats.suspicious} ({((stats.suspicious / stats.totalScanned) * 100).toFixed(1)}%)
               </span>
             </div>
-            <div className="w-full bg-slate-800 rounded-full h-2">
+            <div className="w-full bg-white/5 rounded-full h-2">
               <div
                 className="bg-yellow-500 h-2 rounded-full transition-all"
                 style={{ width: `${(stats.suspicious / stats.totalScanned) * 100}%` }}
@@ -208,11 +208,11 @@ export default function ScanAnalysis() {
           <div className="flex-1">
             <div className="flex items-center justify-between mb-1">
               <span className="text-sm text-slate-300">Bad Bots</span>
-              <span className="text-sm text-slate-400">
+              <span className="text-sm text-white/50">
                 {stats.badBots} ({((stats.badBots / stats.totalScanned) * 100).toFixed(1)}%)
               </span>
             </div>
-            <div className="w-full bg-slate-800 rounded-full h-2">
+            <div className="w-full bg-white/5 rounded-full h-2">
               <div
                 className="bg-red-500 h-2 rounded-full transition-all"
                 style={{ width: `${(stats.badBots / stats.totalScanned) * 100}%` }}
@@ -223,7 +223,7 @@ export default function ScanAnalysis() {
       </div>
 
       {/* Performance Indicators */}
-      <div className="mt-6 pt-6 border-t border-slate-700">
+      <div className="mt-6 pt-6 border-t border-white/10">
         <div className="grid grid-cols-3 gap-4 text-center">
           <div>
             <div className="flex items-center justify-center gap-2 mb-1">
@@ -234,7 +234,7 @@ export default function ScanAnalysis() {
               ) : (
                 <XCircle className="w-4 h-4 text-red-400" />
               )}
-              <p className="text-xs text-slate-400">Model Accuracy</p>
+              <p className="text-xs text-white/50">Model Accuracy</p>
             </div>
             <p className={`text-sm font-semibold ${
               stats.accuracy >= 80 ? 'text-green-400' : 
@@ -253,7 +253,7 @@ export default function ScanAnalysis() {
               ) : (
                 <XCircle className="w-4 h-4 text-red-400" />
               )}
-              <p className="text-xs text-slate-400">Detection Quality</p>
+              <p className="text-xs text-white/50">Detection Quality</p>
             </div>
             <p className={`text-sm font-semibold ${
               stats.detectionRate >= 90 ? 'text-green-400' : 
@@ -265,8 +265,8 @@ export default function ScanAnalysis() {
 
           <div>
             <div className="flex items-center justify-center gap-2 mb-1">
-              <Target className="w-4 h-4 text-cyan-400" />
-              <p className="text-xs text-slate-400">Sample Size</p>
+              <Target className="w-4 h-4 text-white/70" />
+              <p className="text-xs text-white/50">Sample Size</p>
             </div>
             <p className={`text-sm font-semibold ${
               stats.totalScanned >= 1000 ? 'text-green-400' : 

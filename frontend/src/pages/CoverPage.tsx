@@ -2,10 +2,12 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { ShaderAnimation } from '../components/ui/shader-animation';
-import { Shield, ChevronDown, Activity, BarChart3, Zap } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { ButtonColorful } from '../components/ui/button-colorful';
 import { FeaturesSectionWithHoverEffects } from '../components/ui/feature-section-with-hover-effects';
 import { StatsCard } from '../components/ui/stats-card';
+import { Activity, BarChart3, Zap } from 'lucide-react';
+import { CursorGlow } from '../components/ui/cursor-glow';
 
 export default function CoverPage() {
   const navigate = useNavigate();
@@ -43,7 +45,10 @@ export default function CoverPage() {
 
   return (
     <div ref={containerRef} className="relative w-full h-screen overflow-y-auto overflow-x-hidden scroll-smooth">
-      {/* Shader Animation Background - Only visible when not scrolled */}
+      {/* Cursor Glow Effect */}
+      <CursorGlow />
+      
+      {/* Shader Animation Background - Fixed, only visible when not scrolled */}
       <div 
         className="fixed inset-0 z-0 transition-opacity duration-700"
         style={{ opacity: 1 - scrollProgress }}
@@ -72,19 +77,19 @@ export default function CoverPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between h-16">
               <div className="flex items-center gap-2">
-                <Shield className="w-6 h-6 text-cyan-400" strokeWidth={1.5} />
-                <span className="text-xl font-bold text-white">BlackJack</span>
+                <img src="/src/public/blackjack-logo.svg" alt="Blackjack" className="w-10 h-10" />
+                <span className="text-xl font-bold text-white">BLACKJACK</span>
               </div>
               <div className="flex items-center gap-4">
                 <button 
                   onClick={() => containerRef.current?.scrollTo({ top: containerRef.current.scrollHeight, behavior: 'smooth' })}
-                  className="px-4 py-2 text-sm text-white/80 hover:text-white transition-colors"
+                  className="px-4 py-2 text-sm text-white/60 hover:text-white/90 transition-colors"
                 >
                   Features
                 </button>
                 <button 
                   onClick={handleConnectDetect}
-                  className="px-6 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg text-sm font-semibold text-white hover:from-cyan-400 hover:to-blue-400 transition-all hover:scale-105"
+                  className="px-6 py-2 bg-white text-black rounded-lg text-sm font-semibold hover:bg-white/90 transition-all hover:scale-105"
                 >
                   Launch App
                 </button>
@@ -109,9 +114,17 @@ export default function CoverPage() {
           </h1>
           
           {/* Minimal Tagline with better spacing */}
-          <p className="text-base md:text-lg text-white/40 font-light tracking-[0.3em] mb-20 uppercase [font-family:'Inter',sans-serif]">
+          <p className="text-base md:text-lg text-white/40 font-light tracking-[0.3em] mb-12 uppercase [font-family:'Inter',sans-serif]">
             Bot Detection Platform
           </p>
+
+          {/* Connect & Detect Button */}
+          <div className="mb-20">
+            <ButtonColorful
+              label="Connect & Detect"
+              onClick={handleConnectDetect}
+            />
+          </div>
 
           {/* Scroll Indicator */}
           <div 
@@ -166,19 +179,19 @@ export default function CoverPage() {
               value="10K+"
               label="Transactions Analyzed"
               description="Real-time monitoring of blockchain transactions"
-              icon={<Activity className="w-6 h-6 text-cyan-400" strokeWidth={1.5} />}
+              icon={<Activity className="w-6 h-6 text-white/70" strokeWidth={1.5} />}
             />
             <StatsCard
               value="95.8%"
               label="Detection Accuracy"
               description="Powered by advanced machine learning algorithms"
-              icon={<BarChart3 className="w-6 h-6 text-cyan-400" strokeWidth={1.5} />}
+              icon={<BarChart3 className="w-6 h-6 text-white/60" strokeWidth={1.5} />}
             />
             <StatsCard
               value="24/7"
               label="Live Monitoring"
               description="Continuous surveillance with instant alerts"
-              icon={<Zap className="w-6 h-6 text-cyan-400" strokeWidth={1.5} />}
+              icon={<Zap className="w-6 h-6 text-white/50" strokeWidth={1.5} />}
             />
           </div>
 
@@ -221,17 +234,17 @@ export default function CoverPage() {
           <div className="border-t border-white/10 pt-12 mt-20">
             <div className="flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="flex items-center gap-2">
-                <Shield className="w-5 h-5 text-cyan-400" strokeWidth={1.5} />
+                <img src="/src/public/blackjack-logo.svg" alt="Blackjack" className="w-8 h-8" />
                 <span className="text-white/30 text-sm [font-family:'Inter',sans-serif]">© 2024 BlackJack. All rights reserved.</span>
               </div>
               <div className="flex items-center gap-4 flex-wrap justify-center">
-                <span className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-xs text-white/40 hover:border-cyan-400/50 transition-colors [font-family:'Inter',sans-serif]">
+                <span className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-xs text-white/40 hover:border-white/30 transition-colors [font-family:'Inter',sans-serif]">
                   Sepolia Testnet
                 </span>
-                <span className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-xs text-white/40 hover:border-cyan-400/50 transition-colors [font-family:'Inter',sans-serif]">
+                <span className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-xs text-white/40 hover:border-white/30 transition-colors [font-family:'Inter',sans-serif]">
                   Pyth Network
                 </span>
-                <span className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-xs text-white/40 hover:border-cyan-400/50 transition-colors [font-family:'Inter',sans-serif]">
+                <span className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-xs text-white/40 hover:border-white/30 transition-colors [font-family:'Inter',sans-serif]">
                   Web3 Enabled
                 </span>
               </div>

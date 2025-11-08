@@ -65,35 +65,35 @@ const ScannerPage: FC = () => {
   };
 
   return (
-    <div className="p-8 space-y-8">
+    <div className="p-8 space-y-8 [font-family:'Inter',sans-serif]">
       {/* Page Header */}
       <div>
         <div className="flex items-center gap-3 mb-2">
-          <Search className="w-8 h-8 text-cyan-400" />
+          <Search className="w-8 h-8 text-white/70" />
           <h1 className="text-3xl font-bold text-white">Scanner</h1>
         </div>
-        <p className="text-slate-400">Analyze any address for bot behavior</p>
+        <p className="text-white/50">Analyze any address for bot behavior</p>
       </div>
 
       {/* Scan Input Section */}
-      <div className="bg-slate-800/40 backdrop-blur border border-slate-700 rounded-xl p-8">
+      <div className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-8">
         <h2 className="text-xl font-bold text-white mb-6">Scan Address</h2>
         
         <div className="flex gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/50" />
             <input
               type="text"
               placeholder="Enter wallet address (0x...)"
               value={scanAddress}
               onChange={(e) => setScanAddress(e.target.value)}
-              className="w-full bg-slate-900 border border-slate-600 rounded-lg pl-12 pr-4 py-4 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+              className="w-full bg-white/5 border border-white/10 rounded-lg pl-12 pr-4 py-4 text-white placeholder-white/30 focus:outline-none focus:border-white/30"
             />
           </div>
           <button
             onClick={handleScan}
             disabled={!scanAddress || isScanning}
-            className="px-8 py-4 bg-cyan-500 hover:bg-cyan-600 disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition-all"
+            className="px-8 py-4 bg-white/10 hover:bg-white/20 disabled:bg-white/10 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition-all"
           >
             {isScanning ? 'Scanning...' : 'Scan'}
           </button>
@@ -101,13 +101,13 @@ const ScannerPage: FC = () => {
 
         {/* Quick Examples */}
         <div className="mt-4 flex flex-wrap gap-2">
-          <span className="text-slate-500 text-sm">Quick scan:</span>
+          <span className="text-white/40 text-sm">Quick scan:</span>
           {recentAddresses.length > 0 ? (
             recentAddresses.map((addr) => (
               <button
                 key={addr}
                 onClick={() => setScanAddress(addr)}
-                className="px-3 py-1 bg-slate-700 hover:bg-slate-600 text-cyan-400 text-sm rounded-md transition-all font-mono"
+                className="px-3 py-1 bg-white/10 hover:bg-slate-600 text-white/70 text-sm rounded-md transition-all font-mono"
               >
                 {addr.slice(0, 6)}...{addr.slice(-4)}
               </button>
@@ -127,38 +127,38 @@ const ScannerPage: FC = () => {
 
       {/* Scan Result */}
       {scanResult && (
-        <div className="bg-slate-800/40 backdrop-blur border border-slate-700 rounded-xl p-8">
+        <div className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-8">
           <h2 className="text-xl font-bold text-white mb-6">Scan Results for {scanResult.walletAddress}</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div className="bg-slate-900/50 border border-slate-600 rounded-lg p-4">
+            <div className="bg-slate-900/50 border border-white/10 rounded-lg p-4">
               <div className="flex items-center gap-3 mb-2">
-                <Activity className="w-5 h-5 text-blue-400" />
-                <p className="text-slate-400 text-sm">Bot Score</p>
+                <Activity className="w-5 h-5 text-white/60" />
+                <p className="text-white/50 text-sm">Bot Score</p>
               </div>
               <p className="text-3xl font-bold text-white">{scanResult.botScore || 0}</p>
             </div>
 
-            <div className="bg-slate-900/50 border border-slate-600 rounded-lg p-4">
+            <div className="bg-slate-900/50 border border-white/10 rounded-lg p-4">
               <div className="flex items-center gap-3 mb-2">
                 <Clock className="w-5 h-5 text-yellow-400" />
-                <p className="text-slate-400 text-sm">Trade Count</p>
+                <p className="text-white/50 text-sm">Trade Count</p>
               </div>
               <p className="text-3xl font-bold text-white">{scanResult.tradeCount || 0}</p>
             </div>
 
-            <div className="bg-slate-900/50 border border-slate-600 rounded-lg p-4">
+            <div className="bg-slate-900/50 border border-white/10 rounded-lg p-4">
               <div className="flex items-center gap-3 mb-2">
-                <TrendingUp className="w-5 h-5 text-purple-400" />
-                <p className="text-slate-400 text-sm">Category</p>
+                <TrendingUp className="w-5 h-5 text-white/70" />
+                <p className="text-white/50 text-sm">Category</p>
               </div>
               <p className="text-xl font-bold text-white">{scanResult.category || 'UNKNOWN'}</p>
             </div>
 
-            <div className="bg-slate-900/50 border border-slate-600 rounded-lg p-4">
+            <div className="bg-slate-900/50 border border-white/10 rounded-lg p-4">
               <div className="flex items-center gap-3 mb-2">
                 <Shield className="w-5 h-5 text-green-400" />
-                <p className="text-slate-400 text-sm">Risk Level</p>
+                <p className="text-white/50 text-sm">Risk Level</p>
               </div>
               <p className="text-xl font-bold text-white">{scanResult.riskLevel || 'NONE'}</p>
             </div>
@@ -172,7 +172,7 @@ const ScannerPage: FC = () => {
               ? 'bg-green-500/10 border-green-500/30'
               : scanResult.category === 'SUSPICIOUS'
               ? 'bg-yellow-500/10 border-yellow-500/30'
-              : 'bg-blue-500/10 border-blue-500/30'
+              : 'bg-white/5 border-white/10'
           } border rounded-lg p-6`}>
             <div className="flex items-center gap-4">
               <div className={`p-3 rounded-lg ${
@@ -182,14 +182,14 @@ const ScannerPage: FC = () => {
                   ? 'bg-green-500/20'
                   : scanResult.category === 'SUSPICIOUS'
                   ? 'bg-yellow-500/20'
-                  : 'bg-blue-500/20'
+                  : 'bg-white/10'
               }`}>
                 {scanResult.category === 'BAD_BOT' ? (
                   <AlertTriangle className="w-8 h-8 text-red-400" />
                 ) : scanResult.category === 'GOOD_BOT' ? (
                   <Shield className="w-8 h-8 text-green-400" />
                 ) : (
-                  <Activity className="w-8 h-8 text-blue-400" />
+                  <Activity className="w-8 h-8 text-white/60" />
                 )}
               </div>
               <div className="flex-1">
@@ -200,7 +200,7 @@ const ScannerPage: FC = () => {
                     ? 'text-green-400'
                     : scanResult.category === 'SUSPICIOUS'
                     ? 'text-yellow-400'
-                    : 'text-blue-400'
+                    : 'text-white/60'
                 }`}>
                   {scanResult.category === 'BAD_BOT' 
                     ? 'Bad Bot Detected' 
@@ -210,11 +210,11 @@ const ScannerPage: FC = () => {
                     ? 'Suspicious Activity'
                     : 'Human Trader'}
                 </h3>
-                <p className="text-slate-300 text-sm">
+                <p className="text-white/60 text-sm">
                   {scanResult.reason || 'No analysis available'}
                 </p>
                 {scanResult.botType && (
-                  <p className="text-slate-400 text-xs mt-2">
+                  <p className="text-white/50 text-xs mt-2">
                     Bot Type: {scanResult.botType}
                   </p>
                 )}
@@ -227,7 +227,7 @@ const ScannerPage: FC = () => {
                     ? 'bg-green-500/20 text-green-400 border-green-500'
                     : scanResult.category === 'SUSPICIOUS'
                     ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500'
-                    : 'bg-blue-500/20 text-blue-400 border-blue-500'
+                    : 'bg-white/10 text-white/60 border-white/30'
                 }`}>
                   {scanResult.botScore || 0}
                 </span>
@@ -236,11 +236,11 @@ const ScannerPage: FC = () => {
 
             {/* Signals/Reasons */}
             {scanResult.signals && scanResult.signals.length > 0 && (
-              <div className="mt-4 pt-4 border-t border-slate-600">
+              <div className="mt-4 pt-4 border-t border-white/10">
                 <h4 className="text-white font-semibold mb-2">Detection Signals:</h4>
                 <ul className="list-disc list-inside space-y-1">
                   {scanResult.signals.map((signal: string, idx: number) => (
-                    <li key={idx} className="text-slate-300 text-sm">{signal}</li>
+                    <li key={idx} className="text-white/60 text-sm">{signal}</li>
                   ))}
                 </ul>
               </div>
@@ -265,24 +265,24 @@ const ScannerPage: FC = () => {
       </div>
 
       {/* Information Box */}
-      <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-xl p-6">
-        <h3 className="text-lg font-bold text-cyan-400 mb-3">How Bot Detection Works</h3>
+      <div className="bg-white/5 border border-white/10 rounded-xl p-6">
+        <h3 className="text-lg font-bold text-white/70 mb-3">How Bot Detection Works</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
           <div>
             <h4 className="text-white font-semibold mb-2">1. Reaction Time Analysis</h4>
-            <p className="text-slate-400">
+            <p className="text-white/50">
               Measures time between price updates and trades. Bots typically react in &lt;100ms.
             </p>
           </div>
           <div>
             <h4 className="text-white font-semibold mb-2">2. Pattern Recognition</h4>
-            <p className="text-slate-400">
+            <p className="text-white/50">
               Identifies repetitive trading patterns and consistent behavior across time periods.
             </p>
           </div>
           <div>
             <h4 className="text-white font-semibold mb-2">3. Behavioral Scoring</h4>
-            <p className="text-slate-400">
+            <p className="text-white/50">
               Assigns 0-100 score based on multiple signals. Scores &gt;60 indicate bot behavior.
             </p>
           </div>

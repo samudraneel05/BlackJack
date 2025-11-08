@@ -190,25 +190,25 @@ export default function BotDetectionScan() {
   const getCategoryColor = (category: string) => {
     switch (category) {
       case 'HUMAN': return 'text-green-400';
-      case 'GOOD_BOT': return 'text-blue-400';
+      case 'GOOD_BOT': return 'text-green-400';
       case 'SUSPICIOUS': return 'text-yellow-400';
       case 'BAD_BOT': return 'text-red-400';
-      default: return 'text-slate-400';
+      default: return 'text-white/50';
     }
   };
 
   const getCategoryBg = (category: string) => {
     switch (category) {
       case 'HUMAN': return 'bg-green-500/10 border-green-500/20';
-      case 'GOOD_BOT': return 'bg-blue-500/10 border-blue-500/20';
+      case 'GOOD_BOT': return 'bg-green-500/10 border-green-500/20';
       case 'SUSPICIOUS': return 'bg-yellow-500/10 border-yellow-500/20';
       case 'BAD_BOT': return 'bg-red-500/10 border-red-500/20';
-      default: return 'bg-slate-500/10 border-slate-500/20';
+      default: return 'bg-white/5 border-white/10';
     }
   };
 
   return (
-    <div className="bg-slate-900/50 backdrop-blur border border-slate-800 rounded-xl p-6">
+    <div className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6">
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-xl font-bold text-white">Bot Detection Scan</h3>
         <div className="flex gap-2">
@@ -216,7 +216,7 @@ export default function BotDetectionScan() {
             <button
               onClick={startScan}
               disabled={isLoading}
-              className="p-3 bg-cyan-500 hover:bg-cyan-600 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+              className="p-3 bg-white/10 hover:bg-white/20 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
               title="Run Scan (1500 Users)"
             >
               <Play className="w-5 h-5" />
@@ -232,7 +232,7 @@ export default function BotDetectionScan() {
           )}
           <button
             onClick={refreshResults}
-            className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-semibold transition-colors flex items-center gap-2"
+            className="px-4 py-2 bg-white/10 hover:bg-white/15 text-white rounded-lg font-semibold transition-colors flex items-center gap-2"
           >
             <RefreshCw className="w-4 h-4" />
             Refresh
@@ -252,16 +252,16 @@ export default function BotDetectionScan() {
       {scanStatus?.isRunning && (
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-slate-400">
+            <span className="text-sm text-white/50">
               Processing: {scanStatus.processedUsers} / {scanStatus.totalUsers} users
             </span>
-            <span className="text-sm font-semibold text-cyan-400">
+            <span className="text-sm font-semibold text-white/70">
               {scanStatus.progress}%
             </span>
           </div>
-          <div className="w-full bg-slate-800 rounded-full h-2">
+          <div className="w-full bg-white/5 rounded-full h-2">
             <div
-              className="bg-cyan-500 h-2 rounded-full transition-all duration-300"
+              className="bg-white/70 h-2 rounded-full transition-all duration-300"
               style={{ width: `${scanStatus.progress}%` }}
             />
           </div>
@@ -270,7 +270,7 @@ export default function BotDetectionScan() {
 
       {/* Loaded from Storage Indicator */}
       {scanStatus && !scanStatus.isRunning && scanStatus.users.length > 0 && (
-        <div className="mb-4 p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg text-sm text-blue-400">
+        <div className="mb-4 p-3 bg-white/5 border border-white/10 rounded-lg text-sm text-white/70">
           💾 Results loaded from storage - {scanStatus.users.length} users from previous scan
         </div>
       )}
@@ -281,28 +281,28 @@ export default function BotDetectionScan() {
           <div className="p-4 bg-green-500/10 border border-green-500/20 rounded-lg">
             <div className="flex items-center gap-2 mb-2">
               <User className="w-5 h-5 text-green-400" />
-              <p className="text-sm text-slate-400">Humans</p>
+              <p className="text-sm text-white/50">Humans</p>
             </div>
             <p className="text-2xl font-bold text-green-400">{scanStatus.stats.humans}</p>
           </div>
-          <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+          <div className="p-4 bg-green-500/10 border border-green-500/20 rounded-lg">
             <div className="flex items-center gap-2 mb-2">
-              <Bot className="w-5 h-5 text-blue-400" />
-              <p className="text-sm text-slate-400">Good Bots</p>
+              <Bot className="w-5 h-5 text-green-400" />
+              <p className="text-sm text-white/50">Good Bots</p>
             </div>
-            <p className="text-2xl font-bold text-blue-400">{scanStatus.stats.goodBots}</p>
+            <p className="text-2xl font-bold text-green-400">{scanStatus.stats.goodBots}</p>
           </div>
           <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
             <div className="flex items-center gap-2 mb-2">
               <AlertTriangle className="w-5 h-5 text-yellow-400" />
-              <p className="text-sm text-slate-400">Suspicious</p>
+              <p className="text-sm text-white/50">Suspicious</p>
             </div>
             <p className="text-2xl font-bold text-yellow-400">{scanStatus.stats.suspicious}</p>
           </div>
           <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-lg">
             <div className="flex items-center gap-2 mb-2">
               <Bot className="w-5 h-5 text-red-400" />
-              <p className="text-sm text-slate-400">Bad Bots</p>
+              <p className="text-sm text-white/50">Bad Bots</p>
             </div>
             <p className="text-2xl font-bold text-red-400">{scanStatus.stats.badBots}</p>
           </div>
@@ -317,8 +317,8 @@ export default function BotDetectionScan() {
               onClick={() => { setSelectedCategory('ALL'); setCurrentPage(1); }}
               className={`px-4 py-2 rounded-lg font-semibold transition-colors ${
                 selectedCategory === 'ALL'
-                  ? 'bg-cyan-500 text-white'
-                  : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                  ? 'bg-white/10 text-white'
+                  : 'bg-white/5 text-white/50 hover:bg-white/10'
               }`}
             >
               All ({scanStatus.users.length})
@@ -328,7 +328,7 @@ export default function BotDetectionScan() {
               className={`px-4 py-2 rounded-lg font-semibold transition-colors ${
                 selectedCategory === 'HUMAN'
                   ? 'bg-green-500 text-white'
-                  : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                  : 'bg-white/5 text-white/50 hover:bg-white/10'
               }`}
             >
               Humans ({scanStatus.users.filter(u => u.detectedCategory === 'HUMAN').length})
@@ -337,8 +337,8 @@ export default function BotDetectionScan() {
               onClick={() => { setSelectedCategory('GOOD_BOT'); setCurrentPage(1); }}
               className={`px-4 py-2 rounded-lg font-semibold transition-colors ${
                 selectedCategory === 'GOOD_BOT'
-                  ? 'bg-blue-500 text-white'
-                  : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                  ? 'bg-green-500 text-white'
+                  : 'bg-white/5 text-white/50 hover:bg-white/10'
               }`}
             >
               Good Bots ({scanStatus.users.filter(u => u.detectedCategory === 'GOOD_BOT').length})
@@ -348,7 +348,7 @@ export default function BotDetectionScan() {
               className={`px-4 py-2 rounded-lg font-semibold transition-colors ${
                 selectedCategory === 'SUSPICIOUS'
                   ? 'bg-yellow-500 text-white'
-                  : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                  : 'bg-white/5 text-white/50 hover:bg-white/10'
               }`}
             >
               Suspicious ({scanStatus.users.filter(u => u.detectedCategory === 'SUSPICIOUS').length})
@@ -358,7 +358,7 @@ export default function BotDetectionScan() {
               className={`px-4 py-2 rounded-lg font-semibold transition-colors ${
                 selectedCategory === 'BAD_BOT'
                   ? 'bg-red-500 text-white'
-                  : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                  : 'bg-white/5 text-white/50 hover:bg-white/10'
               }`}
             >
               Bad Bots ({scanStatus.users.filter(u => u.detectedCategory === 'BAD_BOT').length})
@@ -366,7 +366,7 @@ export default function BotDetectionScan() {
           </div>
 
           {/* Pagination Info */}
-          <div className="flex items-center justify-between mb-4 text-sm text-slate-400">
+          <div className="flex items-center justify-between mb-4 text-sm text-white/50">
             <span>
               Showing {((currentPage - 1) * itemsPerPage) + 1} - {Math.min(currentPage * itemsPerPage, getFilteredUsers().length)} of {getFilteredUsers().length} users
             </span>
@@ -374,7 +374,7 @@ export default function BotDetectionScan() {
               <button
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="px-3 py-1 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed rounded"
+                className="px-3 py-1 bg-white/5 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed rounded"
               >
                 Previous
               </button>
@@ -384,7 +384,7 @@ export default function BotDetectionScan() {
               <button
                 onClick={() => setCurrentPage(p => Math.min(getTotalPages(), p + 1))}
                 disabled={currentPage >= getTotalPages()}
-                className="px-3 py-1 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed rounded"
+                className="px-3 py-1 bg-white/5 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed rounded"
               >
                 Next
               </button>
@@ -401,7 +401,7 @@ export default function BotDetectionScan() {
                 <div className="flex items-start justify-between mb-3">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-sm font-semibold text-slate-400">
+                      <span className="text-sm font-semibold text-white/50">
                         User #{user.userId}
                       </span>
                       <span className={`text-xs font-bold ${getCategoryColor(user.detectedCategory)}`}>
@@ -411,7 +411,7 @@ export default function BotDetectionScan() {
                     <p className="text-xs text-slate-500 font-mono">{user.address}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm text-slate-400">Bot Score</p>
+                    <p className="text-sm text-white/50">Bot Score</p>
                     <p className={`text-xl font-bold ${getCategoryColor(user.detectedCategory)}`}>
                       {user.botScore}
                     </p>
@@ -438,13 +438,13 @@ export default function BotDetectionScan() {
                 </div>
 
                 {user.signals.length > 0 && (
-                  <div className="mt-3 pt-3 border-t border-slate-700/50">
+                  <div className="mt-3 pt-3 border-t border-white/10/50">
                     <p className="text-xs text-slate-500 mb-1">Signals:</p>
                     <div className="flex flex-wrap gap-1">
                       {user.signals.map((signal, idx) => (
                         <span
                           key={idx}
-                          className="text-xs px-2 py-1 bg-slate-800 rounded text-slate-300"
+                          className="text-xs px-2 py-1 bg-white/5 rounded text-slate-300"
                         >
                           {signal}
                         </span>
@@ -462,7 +462,7 @@ export default function BotDetectionScan() {
       {!scanStatus && (
         <div className="text-center py-12">
           <Users className="w-16 h-16 text-slate-600 mx-auto mb-4" />
-          <p className="text-slate-400 mb-2">No scan results yet</p>
+          <p className="text-white/50 mb-2">No scan results yet</p>
           <p className="text-sm text-slate-500">Click "Run Scan" to analyze 1500 users</p>
         </div>
       )}
