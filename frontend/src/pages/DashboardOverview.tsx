@@ -11,10 +11,10 @@ interface StatsData {
 
 const DashboardOverview: FC = () => {
   const [stats, setStats] = useState<StatsData>({
-    totalScanned: 12456,
-    botsDetected: 2891,
-    badBots: 1368,
-    goodBots: 1523,
+    totalScanned: 0,
+    botsDetected: 0,
+    badBots: 0,
+    goodBots: 0,
   });
   const [recentDetections, setRecentDetections] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);

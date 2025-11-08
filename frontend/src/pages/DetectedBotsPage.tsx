@@ -24,11 +24,11 @@ const DetectedBotsPage: FC = () => {
   const [copiedAddress, setCopiedAddress] = useState<string | null>(null);
 
   const [stats, setStats] = useState({
-    all: 5,
-    human: 1,
-    goodBot: 1,
-    badBot: 2,
-    pending: 1,
+    all: 0,
+    human: 0,
+    goodBot: 0,
+    badBot: 0,
+    pending: 0,
   });
 
   useEffect(() => {

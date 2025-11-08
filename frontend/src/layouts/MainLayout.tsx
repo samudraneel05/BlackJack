@@ -1,5 +1,5 @@
-import { FC, ReactNode, useState } from 'react';
-import { Bell, User, Wallet, Copy, Check } from 'lucide-react';
+import { FC, ReactNode, useState, useEffect } from 'react';
+import { Bell, User, Wallet, Copy, Check, Activity } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import Sidebar from '../components/Sidebar';
 
@@ -7,9 +7,47 @@ interface MainLayoutProps {
   children: ReactNode;
 }
 
+interface PriceData {
+  symbol: string;
+  price: number;
+  change24h?: number;
+}
+
 const MainLayout: FC<MainLayoutProps> = ({ children }) => {
   const { walletAddress, subscription } = useAuth();
   const [copied, setCopied] = useState(false);
+  const [prices, setPrices] = useState<PriceData[]>([
+    { symbol: 'ETH/USD', price: 0, change24h: 0 },
+    { symbol: 'BTC/USD', price: 0, change24h: 0 },
+    { symbol: 'USDC/USD', price: 1.00, change24h: 0 },
+  ]);
+
+  useEffect(() => {
+    const fetchPrices = async () => {
+      try {
+        const apiUrl = import.meta.env.VITE_API_URL || '';
+        const response = await fetch(`${apiUrl}/api/analytics/prices`);
+        if (response.ok) {
+          const data = await response.json();
+          if (data.prices && Array.isArray(data.prices)) {
+            const updatedPrices = data.prices.map((p: any) => ({
+              symbol: p.symbol || 'UNKNOWN',
+              price: parseFloat(p.formattedPrice?.replace(/[$,]/g, '') || p.price || '0'),
+              change24h: p.change24h || 0,
+            }));
+            setPrices(updatedPrices);
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching prices:', error);
+      }
+    };
+
+    fetchPrices();
+    // Update prices every 10 seconds
+    const interval = setInterval(fetchPrices, 10000);
+    return () => clearInterval(interval);
+  }, []);
 
   const formatAddress = (address: string) => {
     return `${address.slice(0, 6)}...${address.slice(-4)}`;
@@ -39,21 +77,17 @@ const MainLayout: FC<MainLayoutProps> = ({ children }) => {
                 <Activity className="w-4 h-4 text-green-400" />
                 <span className="text-slate-400">Live</span>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-slate-500">ETH/USD</span>
-                <span className="text-white font-mono">$2459.32</span>
-                <span className="text-green-400">+3.61%</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-slate-500">BTC/USD</span>
-                <span className="text-white font-mono">$43259.18</span>
-                <span className="text-red-400">-1.15%</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-slate-500">USDC/USD</span>
-                <span className="text-white font-mono">$1.00</span>
-                <span className="text-green-400">+0.00%</span>
-              </div>
+              {prices.map((price, index) => (
+                <div key={index} className="flex items-center gap-2">
+                  <span className="text-slate-500">{price.symbol}</span>
+                  <span className="text-white font-mono">
+                    ${price.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
+                  <span className={(price.change24h || 0) >= 0 ? 'text-green-400' : 'text-red-400'}>
+                    {(price.change24h || 0) >= 0 ? '+' : ''}{(price.change24h || 0).toFixed(2)}%
+                  </span>
+                </div>
+              ))}
             </div>
 
             {/* User Section */}
@@ -106,8 +140,5 @@ const MainLayout: FC<MainLayoutProps> = ({ children }) => {
     </div>
   );
 };
-
-// Fixing missing import
-import { Activity } from 'lucide-react';
 
 export default MainLayout;

@@ -44,7 +44,7 @@ export default function BotDetectionScan() {
   const [isLoading, setIsLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(100); // Increased to 100 per page
-  const API_BASE = 'http://localhost:3000';
+  const API_BASE = import.meta.env.VITE_API_URL || '';
 
   // Load scan results from localStorage on mount
   useEffect(() => {

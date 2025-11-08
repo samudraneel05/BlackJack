@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
-import { Search, TrendingUp, Clock, AlertCircle, BarChart3 } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { useState } from 'react';
+import { Search, TrendingUp, AlertCircle, BarChart3 } from 'lucide-react';
 
 interface UserStatus {
   isFlagged: boolean;
@@ -86,8 +85,9 @@ export default function UserAnalytics() {
         return;
       }
 
-      // Try backend API (for scanned users)
-      const response = await fetch(`http://localhost:3000/api/user/${address}/status`);
+      // Try backend API
+      const apiUrl = import.meta.env.VITE_API_URL || '';
+      const response = await fetch(`${apiUrl}/api/user/${address}/status`);
       
       if (response.ok) {
         const data = await response.json();
@@ -98,19 +98,11 @@ export default function UserAnalytics() {
         });
         setScanData(null);
       } else {
-        // Fallback to Supabase
-        const { data: bot, error } = await supabase
-          .from('bots')
-          .select('*')
-          .eq('address', address.toLowerCase())
-          .maybeSingle();
-
-        if (error) throw error;
-
+        // If not found in backend, create a default response
         setStatus({
-          isFlagged: bot?.is_flagged || false,
-          botScore: bot?.score || 0,
-          category: bot?.category,
+          isFlagged: false,
+          botScore: 0,
+          category: 'UNKNOWN',
         });
         setScanData(null);
       }
@@ -128,15 +120,15 @@ export default function UserAnalytics() {
 
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('user_trades')
-        .select('*')
-        .eq('user_address', address.toLowerCase())
-        .order('timestamp', { ascending: false })
-        .limit(20);
-
-      if (error) throw error;
-      setTrades(data || []);
+      const apiUrl = import.meta.env.VITE_API_URL || '';
+      const response = await fetch(`${apiUrl}/api/user/${address}/trades`);
+      
+      if (response.ok) {
+        const data = await response.json();
+        setTrades(data.trades || []);
+      } else {
+        setTrades([]);
+      }
     } catch (error) {
       console.error('Error fetching trades:', error);
       setTrades([]);
@@ -150,35 +142,17 @@ export default function UserAnalytics() {
 
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('user_trades')
-        .select('*')
-        .eq('user_address', address.toLowerCase());
+      const apiUrl = import.meta.env.VITE_API_URL || '';
+      const response = await fetch(`${apiUrl}/api/user/${address}/analytics`);
 
-      if (error) throw error;
-
-      if (data && data.length > 0) {
-        const totalTrades = data.length;
-        const totalAmount = data.reduce((sum, t) => sum + Number(t.amount), 0);
-        const averageAmount = totalAmount / totalTrades;
-
-        const hours = new Set(data.map((t) => new Date(t.timestamp).getHours()));
-        const uniqueHours = hours.size;
-
-        const timestamps = data.map((t) => new Date(t.timestamp).getTime()).sort();
-        const intervals = [];
-        for (let i = 1; i < timestamps.length; i++) {
-          intervals.push(timestamps[i] - timestamps[i - 1]);
-        }
-        const avgInterval = intervals.length > 0
-          ? intervals.reduce((a, b) => a + b, 0) / intervals.length / 1000 / 60
-          : 0;
-
+      if (response.ok) {
+        const data = await response.json();
+        
         setAnalytics({
-          totalTrades,
-          averageAmount,
-          uniqueHours,
-          avgInterval,
+          totalTrades: data.totalTrades || 0,
+          averageAmount: data.averageAmount || 0,
+          uniqueHours: data.uniqueHours || 0,
+          avgInterval: data.avgInterval || 0,
         });
       } else {
         setAnalytics(null);
