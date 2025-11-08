@@ -1,4 +1,4 @@
-import { FC, useState } from 'react';
+import { FC, useState, useEffect } from 'react';
 import { Search, AlertTriangle, Shield, TrendingUp, Clock, Activity } from 'lucide-react';
 import BotDetectionScan from '../components/BotDetectionScan';
 import ScanAnalysis from '../components/ScanAnalysis';
@@ -7,26 +7,58 @@ const ScannerPage: FC = () => {
   const [scanAddress, setScanAddress] = useState('');
   const [isScanning, setIsScanning] = useState(false);
   const [scanResult, setScanResult] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [recentAddresses, setRecentAddresses] = useState<string[]>([]);
+
+  // Fetch some recent addresses for quick scan
+  const fetchRecentAddresses = async () => {
+    try {
+      const apiUrl = import.meta.env.VITE_API_URL || '';
+      const response = await fetch(`${apiUrl}/api/analytics/activity/recent?limit=3`);
+      if (response.ok) {
+        const data = await response.json();
+        if (data.bots && data.bots.length > 0) {
+          const addresses = data.bots.slice(0, 3).map((bot: any) => bot.walletAddress);
+          setRecentAddresses(addresses);
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching recent addresses:', error);
+    }
+  };
+
+  // Fetch recent addresses on component mount
+  useEffect(() => {
+    fetchRecentAddresses();
+  }, []);
 
   const handleScan = async () => {
     if (!scanAddress) return;
     
+    // Basic validation
+    if (!scanAddress.startsWith('0x') || scanAddress.length !== 42) {
+      setError('Invalid Ethereum address format');
+      return;
+    }
+    
     setIsScanning(true);
+    setError(null);
+    setScanResult(null);
     
     try {
       const apiUrl = import.meta.env.VITE_API_URL || '';
-      const response = await fetch(`${apiUrl}/api/scan/address`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ address: scanAddress }),
-      });
+      // Use the correct endpoint that exists
+      const response = await fetch(`${apiUrl}/api/user/${scanAddress}/status`);
       
       if (response.ok) {
         const data = await response.json();
         setScanResult(data);
+      } else {
+        setError('Failed to analyze address. Please try again.');
       }
     } catch (error) {
       console.error('Scan error:', error);
+      setError('Error connecting to backend. Please ensure the server is running.');
     } finally {
       setIsScanning(false);
     }
@@ -70,22 +102,33 @@ const ScannerPage: FC = () => {
         {/* Quick Examples */}
         <div className="mt-4 flex flex-wrap gap-2">
           <span className="text-slate-500 text-sm">Quick scan:</span>
-          {['0x742d...bED1', '0x3f5G...f0bE', '0x78e8...D12h'].map((addr) => (
-            <button
-              key={addr}
-              onClick={() => setScanAddress(addr)}
-              className="px-3 py-1 bg-slate-700 hover:bg-slate-600 text-cyan-400 text-sm rounded-md transition-all"
-            >
-              {addr}
-            </button>
-          ))}
+          {recentAddresses.length > 0 ? (
+            recentAddresses.map((addr) => (
+              <button
+                key={addr}
+                onClick={() => setScanAddress(addr)}
+                className="px-3 py-1 bg-slate-700 hover:bg-slate-600 text-cyan-400 text-sm rounded-md transition-all font-mono"
+              >
+                {addr.slice(0, 6)}...{addr.slice(-4)}
+              </button>
+            ))
+          ) : (
+            <span className="text-slate-600 text-sm">Loading recent addresses...</span>
+          )}
         </div>
+
+        {/* Error Message */}
+        {error && (
+          <div className="mt-4 p-4 bg-red-500/10 border border-red-500/30 rounded-lg">
+            <p className="text-red-400 text-sm">{error}</p>
+          </div>
+        )}
       </div>
 
       {/* Scan Result */}
       {scanResult && (
         <div className="bg-slate-800/40 backdrop-blur border border-slate-700 rounded-xl p-8">
-          <h2 className="text-xl font-bold text-white mb-6">Scan Results</h2>
+          <h2 className="text-xl font-bold text-white mb-6">Scan Results for {scanResult.walletAddress}</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <div className="bg-slate-900/50 border border-slate-600 rounded-lg p-4">
@@ -93,52 +136,115 @@ const ScannerPage: FC = () => {
                 <Activity className="w-5 h-5 text-blue-400" />
                 <p className="text-slate-400 text-sm">Bot Score</p>
               </div>
-              <p className="text-3xl font-bold text-white">{scanResult.score || 87}</p>
+              <p className="text-3xl font-bold text-white">{scanResult.botScore || 0}</p>
             </div>
 
             <div className="bg-slate-900/50 border border-slate-600 rounded-lg p-4">
               <div className="flex items-center gap-3 mb-2">
                 <Clock className="w-5 h-5 text-yellow-400" />
-                <p className="text-slate-400 text-sm">Avg Reaction</p>
+                <p className="text-slate-400 text-sm">Trade Count</p>
               </div>
-              <p className="text-3xl font-bold text-white">45ms</p>
+              <p className="text-3xl font-bold text-white">{scanResult.tradeCount || 0}</p>
             </div>
 
             <div className="bg-slate-900/50 border border-slate-600 rounded-lg p-4">
               <div className="flex items-center gap-3 mb-2">
                 <TrendingUp className="w-5 h-5 text-purple-400" />
-                <p className="text-slate-400 text-sm">Trade Frequency</p>
+                <p className="text-slate-400 text-sm">Category</p>
               </div>
-              <p className="text-3xl font-bold text-white">120/hr</p>
+              <p className="text-xl font-bold text-white">{scanResult.category || 'UNKNOWN'}</p>
             </div>
 
             <div className="bg-slate-900/50 border border-slate-600 rounded-lg p-4">
               <div className="flex items-center gap-3 mb-2">
                 <Shield className="w-5 h-5 text-green-400" />
-                <p className="text-slate-400 text-sm">Precision</p>
+                <p className="text-slate-400 text-sm">Risk Level</p>
               </div>
-              <p className="text-3xl font-bold text-white">98%</p>
+              <p className="text-xl font-bold text-white">{scanResult.riskLevel || 'NONE'}</p>
             </div>
           </div>
 
           {/* Classification */}
-          <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-6">
+          <div className={`${
+            scanResult.category === 'BAD_BOT' 
+              ? 'bg-red-500/10 border-red-500/30' 
+              : scanResult.category === 'GOOD_BOT'
+              ? 'bg-green-500/10 border-green-500/30'
+              : scanResult.category === 'SUSPICIOUS'
+              ? 'bg-yellow-500/10 border-yellow-500/30'
+              : 'bg-blue-500/10 border-blue-500/30'
+          } border rounded-lg p-6`}>
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-red-500/20 rounded-lg">
-                <AlertTriangle className="w-8 h-8 text-red-400" />
+              <div className={`p-3 rounded-lg ${
+                scanResult.category === 'BAD_BOT'
+                  ? 'bg-red-500/20'
+                  : scanResult.category === 'GOOD_BOT'
+                  ? 'bg-green-500/20'
+                  : scanResult.category === 'SUSPICIOUS'
+                  ? 'bg-yellow-500/20'
+                  : 'bg-blue-500/20'
+              }`}>
+                {scanResult.category === 'BAD_BOT' ? (
+                  <AlertTriangle className="w-8 h-8 text-red-400" />
+                ) : scanResult.category === 'GOOD_BOT' ? (
+                  <Shield className="w-8 h-8 text-green-400" />
+                ) : (
+                  <Activity className="w-8 h-8 text-blue-400" />
+                )}
               </div>
               <div className="flex-1">
-                <h3 className="text-xl font-bold text-red-400 mb-1">Bad Bot Detected</h3>
+                <h3 className={`text-xl font-bold mb-1 ${
+                  scanResult.category === 'BAD_BOT'
+                    ? 'text-red-400'
+                    : scanResult.category === 'GOOD_BOT'
+                    ? 'text-green-400'
+                    : scanResult.category === 'SUSPICIOUS'
+                    ? 'text-yellow-400'
+                    : 'text-blue-400'
+                }`}>
+                  {scanResult.category === 'BAD_BOT' 
+                    ? 'Bad Bot Detected' 
+                    : scanResult.category === 'GOOD_BOT'
+                    ? 'Good Bot Detected'
+                    : scanResult.category === 'SUSPICIOUS'
+                    ? 'Suspicious Activity'
+                    : 'Human Trader'}
+                </h3>
                 <p className="text-slate-300 text-sm">
-                  Front-running detected with consistent sub-100ms reactions
+                  {scanResult.reason || 'No analysis available'}
                 </p>
+                {scanResult.botType && (
+                  <p className="text-slate-400 text-xs mt-2">
+                    Bot Type: {scanResult.botType}
+                  </p>
+                )}
               </div>
               <div className="text-center">
-                <span className="inline-flex items-center justify-center w-16 h-16 rounded-full font-bold text-2xl bg-red-500/20 text-red-400 border-2 border-red-500">
-                  87
+                <span className={`inline-flex items-center justify-center w-16 h-16 rounded-full font-bold text-2xl border-2 ${
+                  scanResult.category === 'BAD_BOT'
+                    ? 'bg-red-500/20 text-red-400 border-red-500'
+                    : scanResult.category === 'GOOD_BOT'
+                    ? 'bg-green-500/20 text-green-400 border-green-500'
+                    : scanResult.category === 'SUSPICIOUS'
+                    ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500'
+                    : 'bg-blue-500/20 text-blue-400 border-blue-500'
+                }`}>
+                  {scanResult.botScore || 0}
                 </span>
               </div>
             </div>
+
+            {/* Signals/Reasons */}
+            {scanResult.signals && scanResult.signals.length > 0 && (
+              <div className="mt-4 pt-4 border-t border-slate-600">
+                <h4 className="text-white font-semibold mb-2">Detection Signals:</h4>
+                <ul className="list-disc list-inside space-y-1">
+                  {scanResult.signals.map((signal: string, idx: number) => (
+                    <li key={idx} className="text-slate-300 text-sm">{signal}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
       )}
