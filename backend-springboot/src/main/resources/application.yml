@@ -15,11 +15,12 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
     hikari:
-      maximum-pool-size: 5
-      connection-timeout: 20000
-      minimum-idle: 1
-      idle-timeout: 300000
-      max-lifetime: 1200000
+      maximum-pool-size: 20           # Increased from 5 (was causing exhaustion)
+      minimum-idle: 5                 # Keep some connections ready
+      connection-timeout: 30000       # 30 seconds
+      idle-timeout: 600000            # 10 minutes
+      max-lifetime: 1800000           # 30 minutes
+      leak-detection-threshold: 60000 # Warn if connection held >60s
     
   jpa:
     hibernate:
@@ -51,10 +52,17 @@ pyth:
 
 # Bot Detection Configuration
 bot-detection:
-  good-bot-min-score: ${BOT_DETECTION_GOOD_BOT_MIN_SCORE:60}
-  bad-bot-min-score: ${BOT_DETECTION_BAD_BOT_MIN_SCORE:80}
+  good-bot-min-score: ${BOT_DETECTION_GOOD_BOT_MIN_SCORE:30}
+  bad-bot-min-score: ${BOT_DETECTION_BAD_BOT_MIN_SCORE:50}
   liquidity-threshold: ${BOT_DETECTION_LIQUIDITY_THRESHOLD:1000}
   fast-reaction-threshold: ${BOT_DETECTION_FAST_REACTION_THRESHOLD:1.0}
+
+# ML Service Configuration (Python Flask API with Ensemble Models)
+ml-service:
+  enabled: ${ML_SERVICE_ENABLED:true}
+  url: ${ML_SERVICE_URL:http://localhost:5001}
+  timeout-ms: ${ML_SERVICE_TIMEOUT_MS:5000}
+  fallback-to-rules: ${ML_SERVICE_FALLBACK_TO_RULES:true}
 
 # CORS Configuration
 cors:
@@ -87,3 +95,9 @@ management:
   endpoint:
     health:
       show-details: always
+  cache:
+    type: simple  # Use in-memory cache (fast!)
+    cache-names: recentWallets,prices,botStats
+  task:
+    execution:
+      pool:

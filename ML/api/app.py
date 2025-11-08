@@ -352,8 +352,8 @@ if __name__ == '__main__':
     print('   • Isolation Forest (Anomaly Detection)')
     print('   • Rule-Based Scoring')
     print('   • Meta-Model (Learned Stacking)')
-    print('\n🔗 API will be available at: http://localhost:5000')
-    print('🔗 Spring Boot should call: http://localhost:5000/api/detect')
+    print('\n🔗 API will be available at: http://localhost:5001')
+    print('🔗 Spring Boot should call: http://localhost:5001/api/detect')
     print('\n' + '=' * 60)
     
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(debug=True, host='0.0.0.0', port=5001)

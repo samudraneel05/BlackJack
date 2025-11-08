@@ -33,8 +33,9 @@ public class BlockchainListenerService {
     /**
      * Scheduled task to listen for new blocks
      * Runs every 5 seconds
+     * TEMPORARILY DISABLED - Causing EntityManager shutdown
      */
-    @Scheduled(fixedDelay = 5000)
+    // @Scheduled(fixedDelay = 5000)  // DISABLED
     @Async
     public void listenToNewBlocks() {
         try {
@@ -137,7 +138,7 @@ public class BlockchainListenerService {
         try {
             log.debug("Analyzing trading behavior for: {}", walletAddress);
 
-            // Perform bot detection analysis
+            // Perform bot detection analysis (ML-FIRST built into BotDetectionService)
             BotAnalysisResult analysis = botDetectionService.analyzeWallet(walletAddress);
 
             // Classify and save bot

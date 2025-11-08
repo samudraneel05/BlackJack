@@ -1,6 +1,8 @@
 package com.blackjack.botdetection.service;
 
 import com.blackjack.botdetection.dto.BotAnalysisResult;
+import com.blackjack.botdetection.dto.MLPredictionRequest;
+import com.blackjack.botdetection.dto.MLPredictionResult;
 import com.blackjack.botdetection.model.DetectedBot;
 import com.blackjack.botdetection.model.DetectedBot.BotCategory;
 import com.blackjack.botdetection.model.DetectedBot.RiskLevel;
@@ -10,6 +12,10 @@ import com.blackjack.botdetection.repository.TradeRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +35,7 @@ public class BotDetectionService {
 
     private final TradeRepository tradeRepository;
     private final DetectedBotRepository detectedBotRepository;
+    private final MLBotDetectionService mlBotDetectionService;
 
     @Value("${bot-detection.good-bot-min-score:60}")
     private int GOOD_BOT_MIN_SCORE;
@@ -44,10 +51,11 @@ public class BotDetectionService {
 
     /**
      * Analyze a wallet address for bot behavior
+     * ML-FIRST strategy: Try ML prediction, fallback to rules if unavailable
      */
     @Transactional
     public BotAnalysisResult analyzeWallet(String walletAddress) {
-        log.info("Analyzing wallet for bot behavior: {}", walletAddress);
+        log.info("🤖 Analyzing wallet (ML-FIRST): {}", walletAddress);
 
         List<Trade> trades = tradeRepository.findByWalletAddressOrderByTimestampDesc(walletAddress);
         
@@ -59,6 +67,29 @@ public class BotDetectionService {
                 .build();
         }
 
+        // TRY ML FIRST
+        com.blackjack.botdetection.dto.MLPredictionResult mlResult = 
+            mlBotDetectionService.predictWithML(walletAddress, trades);
+        
+        if (mlResult.getMlEnabled() != null && mlResult.getMlEnabled()) {
+            log.info("✅ Using ML prediction for {}: {} (confidence: {:.2f}%, method: {})",
+                walletAddress, 
+                mlResult.getCategory(),
+                mlResult.getConfidence() * 100,
+                mlResult.getMethod()
+            );
+            return convertMLToAnalysisResult(walletAddress, trades, mlResult);
+        }
+        
+        // FALLBACK TO RULES
+        log.warn("⚠️ ML unavailable for {}, using rule-based analysis", walletAddress);
+        return analyzeWalletWithRules(trades, walletAddress);
+    }
+
+    /**
+     * Rule-based analysis (FALLBACK when ML unavailable)
+     */
+    private BotAnalysisResult analyzeWalletWithRules(List<Trade> trades, String walletAddress) {
         List<String> signals = new ArrayList<>();
         int score = 0;
 
@@ -118,6 +149,7 @@ public class BotDetectionService {
 
     /**
      * Classify a wallet as GOOD_BOT, BAD_BOT, SUSPICIOUS, or HUMAN
+     * Uses ML prediction if available, otherwise falls back to score-based rules
      */
     @Transactional
     public DetectedBot classifyAndSaveBot(String walletAddress, BotAnalysisResult analysis) {
@@ -127,21 +159,45 @@ public class BotDetectionService {
         int score = analysis.getScore();
         BigDecimal liquidity = analysis.getLiquidityProvided();
 
-        // Classification logic
-        if (score >= BAD_BOT_MIN_SCORE) {
-            category = BotCategory.BAD_BOT;
-            riskLevel = determineRiskLevel(score);
-        } else if (score >= GOOD_BOT_MIN_SCORE) {
-            if (liquidity != null && liquidity.compareTo(LIQUIDITY_THRESHOLD) >= 0) {
+        // Check if we have an ML-based category from convertMLToAnalysisResult
+        // ML signals start with "ML:" 
+        boolean hasMLPrediction = analysis.getSignals() != null && 
+            !analysis.getSignals().isEmpty() && 
+            analysis.getSignals().get(0).startsWith("ML:");
+
+        if (hasMLPrediction) {
+            // Extract ML category from signals (format: "ML: BAD_BOT (100%)")
+            String mlSignal = analysis.getSignals().get(0);
+            if (mlSignal.contains("BAD_BOT")) {
+                category = BotCategory.BAD_BOT;
+                riskLevel = determineRiskLevel(score > 0 ? score : 80); // Use score or default high
+            } else if (mlSignal.contains("GOOD_BOT")) {
                 category = BotCategory.GOOD_BOT;
                 riskLevel = RiskLevel.LOW;
             } else {
-                category = BotCategory.SUSPICIOUS;
-                riskLevel = RiskLevel.MEDIUM;
+                category = BotCategory.HUMAN;
+                riskLevel = RiskLevel.NONE;
             }
+            log.info("✅ Using ML classification for {}: {} (signal: {})", 
+                walletAddress, category, mlSignal);
         } else {
-            category = BotCategory.HUMAN;
-            riskLevel = RiskLevel.NONE;
+            // Fallback: Rule-based classification using score thresholds
+            log.warn("⚠️ No ML prediction for {}, using rule-based classification", walletAddress);
+            if (score >= BAD_BOT_MIN_SCORE) {
+                category = BotCategory.BAD_BOT;
+                riskLevel = determineRiskLevel(score);
+            } else if (score >= GOOD_BOT_MIN_SCORE) {
+                if (liquidity != null && liquidity.compareTo(LIQUIDITY_THRESHOLD) >= 0) {
+                    category = BotCategory.GOOD_BOT;
+                    riskLevel = RiskLevel.LOW;
+                } else {
+                    category = BotCategory.SUSPICIOUS;
+                    riskLevel = RiskLevel.MEDIUM;
+                }
+            } else {
+                category = BotCategory.HUMAN;
+                riskLevel = RiskLevel.NONE;
+            }
         }
 
         // Check if bot already exists
@@ -317,17 +373,54 @@ public class BotDetectionService {
     /**
      * Get all detected wallets with limit
      * Used for live feed to show recent wallet activity
+     * OPTIMIZED: Uses DB-level pagination + caching (2 second TTL)
      */
+    @Cacheable(value = "recentWallets", key = "#limit")
+    @Transactional(readOnly = true)
     public List<DetectedBot> getAllDetectedWallets(int limit) {
-        log.debug("Fetching all detected wallets with limit: {}", limit);
-        List<DetectedBot> allBots = detectedBotRepository.findAll();
+        log.debug("Fetching recent wallet activity (limit: {})", limit);
         
-        // Sort by detection time (most recent first)
-        allBots.sort((a, b) -> b.getDetectedAt().compareTo(a.getDetectedAt()));
+        // Use DB-level pagination - sorts and limits at database level (fast!)
+        Pageable pageable = PageRequest.of(0, limit, Sort.by("detectedAt").descending());
+        return detectedBotRepository.findTopNRecentWallets(pageable);
+    }
+
+    /**
+     * Convert ML prediction result to BotAnalysisResult format
+     */
+    private BotAnalysisResult convertMLToAnalysisResult(
+            String walletAddress,
+            List<Trade> trades,
+            com.blackjack.botdetection.dto.MLPredictionResult mlResult) {
         
-        // Return limited results
-        return allBots.stream()
-            .limit(limit)
-            .collect(Collectors.toList());
+        List<String> signals = new ArrayList<>();
+        signals.add("ML: " + mlResult.getCategory() + " (" + String.format("%.0f%%", mlResult.getConfidence() * 100) + ")");
+        signals.add("Method: " + mlResult.getMethod());
+        
+        if (mlResult.getProbabilities() != null) {
+            mlResult.getProbabilities().forEach((category, prob) -> 
+                signals.add(String.format("P(%s): %.1f%%", category, prob * 100))
+            );
+        }
+        
+        BigDecimal liquidity = calculateLiquidityProvided(trades);
+        Double avgReactionTime = calculateAverageReactionTime(trades);
+        int uniqueHours = calculateUniqueHoursTraded(trades);
+        
+        String botType = mlResult.getCategory() == BotCategory.BAD_BOT ? "MEV Bot" :
+                        mlResult.getCategory() == BotCategory.GOOD_BOT ? "Market Maker" : "Human Trader";
+        
+        return BotAnalysisResult.builder()
+            .score(mlResult.getBotScore())
+            .signals(signals)
+            .avgReactionTime(avgReactionTime)
+            .tradingPatternConsistency(analyzeTradingPatternConsistency(trades))
+            .hasPrecisionTrading(false)
+            .has24x7Activity(uniqueHours >= 20)
+            .hasMultiPoolActivity(false)
+            .liquidityProvided(liquidity)
+            .botType(botType)
+            .uniqueHoursTraded(uniqueHours)
+            .build();
     }
 }

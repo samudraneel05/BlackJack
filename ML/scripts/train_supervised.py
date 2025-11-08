@@ -6,6 +6,7 @@ Generates synthetic labeled data for training
 import sys
 import os
 import time
+import json
 
 # Add parent directory to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -104,14 +105,35 @@ def main():
     print('   Output: Label (Y) ∈ {HUMAN, GOOD_BOT, BAD_BOT}')
     print('   Goal: Learn mapping f: X → Y\n')
     
-    # Generate training data
-    training_data = generate_synthetic_data()
-    
-    print(f'✅ Generated {len(training_data)} labeled samples\n')
+    print("\n🔄 Loading full training dataset...")
+
+    # Load ALL 3000 samples from training_data.json
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    training_file = os.path.join(script_dir, 'training_data.json')  # Same directory as script
+    print(f"   Looking for: {training_file}")
+    if os.path.exists(training_file):
+        with open(training_file, 'r') as f:
+            raw_data = json.load(f)
+        
+        # Convert format: {features: {...}, label: 0} -> {data: {...}, history: [], label: 'HUMAN'}
+        label_map = {0: 'HUMAN', 1: 'GOOD_BOT', 2: 'BAD_BOT'}
+        labeled_data = []
+        for sample in raw_data:
+            labeled_data.append({
+                'data': sample['features'],
+                'history': [],
+                'label': label_map.get(sample['label'], 'HUMAN')
+            })
+        print(f"\n✅ Loaded {len(labeled_data)} samples from training_data.json")
+    else:
+        # Fallback: generate small dataset
+        print("\n⚠️  training_data.json not found, generating small dataset...")
+        labeled_data = generate_synthetic_data()
+        print(f"\n✅ Generated {len(labeled_data)} labeled samples")
     
     # Initialize and train detector
     detector = SupervisedBotDetector()
-    success = detector.train(training_data)
+    success = detector.train(labeled_data)
     
     if success:
         print('\n' + '=' * 80)

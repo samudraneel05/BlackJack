@@ -45,8 +45,9 @@ public class PythPriceService {
     /**
      * Fetch latest prices from Pyth Network
      * Scheduled to run every 5 seconds
+     * TEMPORARILY DISABLED - Was blocking DB connection pool
      */
-    @Scheduled(fixedDelay = 5000)
+    // @Scheduled(fixedDelay = 5000)  // DISABLED
     @Transactional
     public void fetchAndSaveLatestPrices() {
         try {

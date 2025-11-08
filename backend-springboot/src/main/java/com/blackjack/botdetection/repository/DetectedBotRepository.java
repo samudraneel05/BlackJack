@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -81,4 +83,17 @@ public interface DetectedBotRepository extends JpaRepository<DetectedBot, Long> 
      */
     @Query("SELECT CASE WHEN COUNT(b) > 0 THEN true ELSE false END FROM DetectedBot b WHERE b.walletAddress = :walletAddress AND b.isFlagged = true")
     boolean isWalletFlagged(@Param("walletAddress") String walletAddress);
+    
+    /**
+     * Find recent wallets with pagination - sorted by detection time DESC
+     * This uses DB-level sorting and limiting (efficient!)
+     */
+    @Query("SELECT b FROM DetectedBot b ORDER BY b.detectedAt DESC")
+    Page<DetectedBot> findRecentWallets(Pageable pageable);
+    
+    /**
+     * Stream recent wallets (for large datasets)
+     */
+    @Query("SELECT b FROM DetectedBot b ORDER BY b.detectedAt DESC")
+    List<DetectedBot> findTopNRecentWallets(Pageable pageable);
 }

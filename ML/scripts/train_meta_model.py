@@ -21,15 +21,11 @@ def generate_synthetic_data():
     training_data = []
     now = time.time()
     
-    print('🔄 Generating synthetic labeled data...\n')
+    print('\n🔄 Loading full training dataset...\n')
     
-    # Generate 20 HUMAN samples
-    for i in range(20):
-        user = f'0x{"1" + str(1000 + i).zfill(38)}'
-        trade_count = 3 + int(i % 7)
-        
-        trades = []
-        for j in range(trade_count):
+    # Load ALL 3000 samples
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    training_file = os.path.join(script_dir, 'training_data.json')
             trades.append({
                 'user': user,
                 'timestamp': now - (trade_count - j) * (1800 + (i * 100)),
