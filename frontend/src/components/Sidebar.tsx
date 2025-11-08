@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Activity, Shield, Search, Settings, LogOut } from 'lucide-react';
+import { LayoutDashboard, Activity, Shield, Search, Settings, LogOut, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
@@ -38,6 +38,7 @@ const Sidebar: FC = () => {
   const navItems = [
     { to: '/dashboard', icon: <LayoutDashboard className="w-5 h-5" />, label: 'Dashboard' },
     { to: '/detected-bots', icon: <Shield className="w-5 h-5" />, label: 'Detected Bots' },
+    { to: '/mev-dashboard', icon: <ShieldAlert className="w-5 h-5" />, label: 'MEV Protection' },
     { to: '/live-feed', icon: <Activity className="w-5 h-5" />, label: 'Live Feed' },
     { to: '/scanner', icon: <Search className="w-5 h-5" />, label: 'Scanner' },
     { to: '/settings', icon: <Settings className="w-5 h-5" />, label: 'Settings' },
