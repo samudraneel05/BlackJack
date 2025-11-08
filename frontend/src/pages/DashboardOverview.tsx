@@ -161,45 +161,65 @@ const DashboardOverview: FC = () => {
           <h2 className="text-xl font-bold text-white mb-6">Classification Breakdown</h2>
           
           <div className="space-y-4">
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-slate-300">Human</span>
-                <span className="text-white font-mono">9,234 (74.1%)</span>
-              </div>
-              <div className="w-full bg-slate-700 rounded-full h-2">
-                <div className="bg-cyan-500 h-2 rounded-full" style={{ width: '74.1%' }}></div>
-              </div>
-            </div>
+            {/* Calculate totals */}
+            {(() => {
+              const total = stats.totalScanned || (stats.goodBots + stats.badBots) || 1; // Avoid division by zero
+              const humans = Math.max(0, total - stats.botsDetected);
+              const goodBots = stats.goodBots;
+              const badBots = stats.badBots;
+              const pending = 0; // We don't track pending in backend yet
+              
+              const humanPct = ((humans / total) * 100).toFixed(1);
+              const goodPct = ((goodBots / total) * 100).toFixed(1);
+              const badPct = ((badBots / total) * 100).toFixed(1);
+              const pendingPct = ((pending / total) * 100).toFixed(1);
+              
+              return (
+                <>
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-slate-300">Human</span>
+                      <span className="text-white font-mono">{humans.toLocaleString()} ({humanPct}%)</span>
+                    </div>
+                    <div className="w-full bg-slate-700 rounded-full h-2">
+                      <div className="bg-cyan-500 h-2 rounded-full" style={{ width: `${humanPct}%` }}></div>
+                    </div>
+                  </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-slate-300">Good Bot</span>
-                <span className="text-white font-mono">1,523 (12.2%)</span>
-              </div>
-              <div className="w-full bg-slate-700 rounded-full h-2">
-                <div className="bg-green-500 h-2 rounded-full" style={{ width: '12.2%' }}></div>
-              </div>
-            </div>
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-slate-300">Good Bot</span>
+                      <span className="text-white font-mono">{goodBots.toLocaleString()} ({goodPct}%)</span>
+                    </div>
+                    <div className="w-full bg-slate-700 rounded-full h-2">
+                      <div className="bg-green-500 h-2 rounded-full" style={{ width: `${goodPct}%` }}></div>
+                    </div>
+                  </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-slate-300">Bad Bot</span>
-                <span className="text-white font-mono">1,368 (11.0%)</span>
-              </div>
-              <div className="w-full bg-slate-700 rounded-full h-2">
-                <div className="bg-red-500 h-2 rounded-full" style={{ width: '11%' }}></div>
-              </div>
-            </div>
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-slate-300">Bad Bot</span>
+                      <span className="text-white font-mono">{badBots.toLocaleString()} ({badPct}%)</span>
+                    </div>
+                    <div className="w-full bg-slate-700 rounded-full h-2">
+                      <div className="bg-red-500 h-2 rounded-full" style={{ width: `${badPct}%` }}></div>
+                    </div>
+                  </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-slate-300">Pending</span>
-                <span className="text-white font-mono">331 (2.7%)</span>
-              </div>
-              <div className="w-full bg-slate-700 rounded-full h-2">
-                <div className="bg-yellow-500 h-2 rounded-full" style={{ width: '2.7%' }}></div>
-              </div>
-            </div>
+                  {pending > 0 && (
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-slate-300">Pending</span>
+                        <span className="text-white font-mono">{pending.toLocaleString()} ({pendingPct}%)</span>
+                      </div>
+                      <div className="w-full bg-slate-700 rounded-full h-2">
+                        <div className="bg-yellow-500 h-2 rounded-full" style={{ width: `${pendingPct}%` }}></div>
+                      </div>
+                    </div>
+                  )}
+                </>
+              );
+            })()}
           </div>
         </div>
 

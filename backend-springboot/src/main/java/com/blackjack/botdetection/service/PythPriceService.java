@@ -114,13 +114,13 @@ public class PythPriceService {
                 int expo = priceNode.get("expo").asInt();
                 long publishTime = priceNode.get("publish_time").asLong();
 
-                // Calculate actual price with exponent
+                // Calculate actual price with exponent (handle negative exponents)
                 BigDecimal actualPrice = new BigDecimal(price)
-                    .multiply(BigDecimal.TEN.pow(expo))
+                    .scaleByPowerOfTen(expo)
                     .setScale(8, RoundingMode.HALF_UP);
 
                 BigDecimal confidence = new BigDecimal(conf)
-                    .multiply(BigDecimal.TEN.pow(expo))
+                    .scaleByPowerOfTen(expo)
                     .setScale(8, RoundingMode.HALF_UP);
 
                 String symbol = getSymbolForPriceId(priceId);
@@ -172,6 +172,7 @@ public class PythPriceService {
      */
     public List<PriceResponse> getAllLatestPrices() {
         return priceFeedRepository.findLatestPriceFeeds().stream()
+            .filter(feed -> !"UNKNOWN".equals(feed.getSymbol())) // Filter out UNKNOWN prices
             .map(this::convertToResponse)
             .collect(Collectors.toList());
     }
@@ -189,11 +190,18 @@ public class PythPriceService {
      * Map price ID to symbol
      */
     private String getSymbolForPriceId(String priceId) {
-        if (priceId.equals(ethUsdPriceId)) {
+        // Remove 0x prefix if present for comparison
+        String normalizedPriceId = priceId.startsWith("0x") ? priceId.substring(2) : priceId;
+        String normalizedEthId = ethUsdPriceId.startsWith("0x") ? ethUsdPriceId.substring(2) : ethUsdPriceId;
+        String normalizedBtcId = btcUsdPriceId.startsWith("0x") ? btcUsdPriceId.substring(2) : btcUsdPriceId;
+        
+        if (normalizedPriceId.equals(normalizedEthId)) {
             return "ETH/USD";
-        } else if (priceId.equals(btcUsdPriceId)) {
+        } else if (normalizedPriceId.equals(normalizedBtcId)) {
             return "BTC/USD";
         }
+        
+        log.warn("Unknown price ID: {}, ETH ID: {}, BTC ID: {}", priceId, ethUsdPriceId, btcUsdPriceId);
         return "UNKNOWN";
     }
 

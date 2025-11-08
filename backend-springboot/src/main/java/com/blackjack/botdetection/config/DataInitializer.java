@@ -34,11 +34,12 @@ public class DataInitializer {
     @Bean
     CommandLineRunner initDatabase() {
         return args -> {
-            // Check if we already have data
+            // Check if we already have bots (not just count)
             long botCount = detectedBotRepository.count();
+            long tradeCount = tradeRepository.count();
             
-            if (botCount > 0) {
-                log.info("Database already has {} bots. Skipping sample data initialization.", botCount);
+            if (botCount > 0 || tradeCount > 0) {
+                log.info("Database already has {} bots and {} trades. Skipping sample data initialization.", botCount, tradeCount);
                 return;
             }
 
@@ -65,10 +66,10 @@ public class DataInitializer {
                 String wallet = sampleWallets[i];
                 
                 // Create trades for this wallet
-                int tradeCount = 5 + random.nextInt(15); // 5-20 trades per wallet
+                int tradesPerWallet = 5 + random.nextInt(15); // 5-20 trades per wallet
                 List<Trade> trades = new ArrayList<>();
                 
-                for (int j = 0; j < tradeCount; j++) {
+                for (int j = 0; j < tradesPerWallet; j++) {
                     Trade trade = Trade.builder()
                         .walletAddress(wallet)
                         .transactionHash("0x" + generateRandomHex(64))
