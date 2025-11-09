@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Shield, AlertTriangle, TrendingUp, Users, DollarSign, Activity } from 'lucide-react';
+import { Shield, AlertTriangle, Users, DollarSign, Activity } from 'lucide-react';
+import { CursorGlow } from '../components/ui/cursor-glow';
+import { GlowingEffect } from '../components/ui/glowing-effect';
 
 interface MevStats {
   totalAttacks: number;
@@ -75,11 +77,11 @@ const MevDashboard: React.FC = () => {
 
   const getSeverityColor = (severity: string) => {
     switch (severity) {
-      case 'CRITICAL': return 'text-red-600 bg-red-100';
-      case 'HIGH': return 'text-orange-600 bg-orange-100';
-      case 'MEDIUM': return 'text-yellow-600 bg-yellow-100';
-      case 'LOW': return 'text-green-600 bg-green-100';
-      default: return 'text-gray-600 bg-gray-100';
+      case 'CRITICAL': return 'text-red-400 bg-red-500/20';
+      case 'HIGH': return 'text-orange-400 bg-orange-500/20';
+      case 'MEDIUM': return 'text-yellow-400 bg-yellow-500/20';
+      case 'LOW': return 'text-green-400 bg-green-500/20';
+      default: return 'text-white/60 bg-white/10';
     }
   };
 
@@ -98,189 +100,200 @@ const MevDashboard: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+      <div className="flex items-center justify-center min-h-screen bg-black">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-cyan-500"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-2">
-                <Shield className="w-8 h-8 text-purple-600" />
-                MEV Detection & Defense
-              </h1>
-              <p className="text-gray-600 mt-2">Real-time MEV attack monitoring and automated protection</p>
+    <div className="min-h-screen bg-black text-white p-8 space-y-8 [font-family:'Inter',sans-serif]">
+      <CursorGlow />
+      
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
+            <Shield className="w-8 h-8 text-cyan-400" />
+            MEV Detection & Defense
+          </h1>
+          <p className="text-white/50">Real-time MEV attack monitoring and automated protection</p>
+        </div>
+        <button
+          onClick={toggleDefenseSystem}
+          className={`px-6 py-3 rounded-lg font-semibold transition-all ${
+            defenseEnabled
+              ? 'bg-green-500/20 hover:bg-green-500/30 text-green-400 border border-green-500/30'
+              : 'bg-red-500/20 hover:bg-red-500/30 text-red-400 border border-red-500/30'
+          }`}
+        >
+          Defense: {defenseEnabled ? 'ENABLED' : 'DISABLED'}
+        </button>
+      </div>
+
+      {/* Stats Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Total Attacks */}
+        <div className="relative rounded-xl isolate">
+          <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
+          <div className="relative bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6 hover:border-red-500/30 transition-all">
+            <div className="flex items-center justify-between mb-4">
+              <div className="p-3 rounded-lg bg-red-500/10">
+                <AlertTriangle className="w-6 h-6 text-red-400" />
+              </div>
             </div>
-            <button
-              onClick={toggleDefenseSystem}
-              className={`px-6 py-3 rounded-lg font-semibold transition-all ${
-                defenseEnabled
-                  ? 'bg-green-500 hover:bg-green-600 text-white'
-                  : 'bg-red-500 hover:bg-red-600 text-white'
-              }`}
-            >
-              Defense: {defenseEnabled ? 'ENABLED' : 'DISABLED'}
-            </button>
+            <h3 className="text-3xl font-bold text-white mb-1">{stats?.totalAttacks || 0}</h3>
+            <p className="text-white/50 text-sm">Total MEV Attacks</p>
+            <p className="text-xs text-white/30 mt-1">{stats?.criticalAttacks || 0} critical</p>
           </div>
         </div>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          {/* Total Attacks */}
-          <div className="bg-white rounded-xl shadow-md p-6 border-l-4 border-red-500">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-gray-500 text-sm font-medium">Total MEV Attacks</p>
-                <p className="text-3xl font-bold text-gray-900 mt-2">{stats?.totalAttacks || 0}</p>
-                <p className="text-sm text-gray-600 mt-1">
-                  {stats?.criticalAttacks || 0} critical
-                </p>
+        {/* Extracted Value */}
+        <div className="relative rounded-xl isolate">
+          <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
+          <div className="relative bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6 hover:border-purple-500/30 transition-all">
+            <div className="flex items-center justify-between mb-4">
+              <div className="p-3 rounded-lg bg-purple-500/10">
+                <DollarSign className="w-6 h-6 text-purple-400" />
               </div>
-              <AlertTriangle className="w-12 h-12 text-red-500 opacity-20" />
             </div>
-          </div>
-
-          {/* Extracted Value */}
-          <div className="bg-white rounded-xl shadow-md p-6 border-l-4 border-purple-500">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-gray-500 text-sm font-medium">Total Extracted</p>
-                <p className="text-3xl font-bold text-gray-900 mt-2">
-                  {formatCurrency(stats?.totalExtractedUsd || 0)}
-                </p>
-                <p className="text-sm text-gray-600 mt-1">by MEV bots</p>
-              </div>
-              <DollarSign className="w-12 h-12 text-purple-500 opacity-20" />
-            </div>
-          </div>
-
-          {/* MEV Bots */}
-          <div className="bg-white rounded-xl shadow-md p-6 border-l-4 border-orange-500">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-gray-500 text-sm font-medium">Detected MEV Bots</p>
-                <p className="text-3xl font-bold text-gray-900 mt-2">{stats?.totalMevBots || 0}</p>
-                <p className="text-sm text-gray-600 mt-1">
-                  {stats?.blockedBots || 0} blocked
-                </p>
-              </div>
-              <Activity className="w-12 h-12 text-orange-500 opacity-20" />
-            </div>
-          </div>
-
-          {/* Victims */}
-          <div className="bg-white rounded-xl shadow-md p-6 border-l-4 border-blue-500">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-gray-500 text-sm font-medium">Victims Protected</p>
-                <p className="text-3xl font-bold text-gray-900 mt-2">{stats?.totalVictims || 0}</p>
-                <p className="text-sm text-gray-600 mt-1">
-                  {stats?.highRiskVictims || 0} high risk
-                </p>
-              </div>
-              <Users className="w-12 h-12 text-blue-500 opacity-20" />
-            </div>
+            <h3 className="text-3xl font-bold text-white mb-1">{formatCurrency(stats?.totalExtractedUsd || 0)}</h3>
+            <p className="text-white/50 text-sm">Total Extracted</p>
+            <p className="text-xs text-white/30 mt-1">by MEV bots</p>
           </div>
         </div>
 
-        {/* Attack Breakdown */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          <div className="bg-white rounded-xl shadow-md p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Attack Types</h3>
+        {/* MEV Bots */}
+        <div className="relative rounded-xl isolate">
+          <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
+          <div className="relative bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6 hover:border-orange-500/30 transition-all">
+            <div className="flex items-center justify-between mb-4">
+              <div className="p-3 rounded-lg bg-orange-500/10">
+                <Activity className="w-6 h-6 text-orange-400" />
+              </div>
+            </div>
+            <h3 className="text-3xl font-bold text-white mb-1">{stats?.totalMevBots || 0}</h3>
+            <p className="text-white/50 text-sm">Detected MEV Bots</p>
+            <p className="text-xs text-white/30 mt-1">{stats?.blockedBots || 0} blocked</p>
+          </div>
+        </div>
+
+        {/* Victims */}
+        <div className="relative rounded-xl isolate">
+          <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
+          <div className="relative bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6 hover:border-blue-500/30 transition-all">
+            <div className="flex items-center justify-between mb-4">
+              <div className="p-3 rounded-lg bg-blue-500/10">
+                <Users className="w-6 h-6 text-blue-400" />
+              </div>
+            </div>
+            <h3 className="text-3xl font-bold text-white mb-1">{stats?.totalVictims || 0}</h3>
+            <p className="text-white/50 text-sm">Victims Protected</p>
+            <p className="text-xs text-white/30 mt-1">{stats?.highRiskVictims || 0} high risk</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Attack Breakdown */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="relative rounded-xl isolate">
+          <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
+          <div className="relative bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6">
+            <h3 className="text-xl font-bold text-white mb-6">Attack Types</h3>
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-3 h-3 rounded-full bg-red-500"></div>
-                  <span className="text-gray-700">Sandwich Attacks</span>
+                  <span className="text-white/60">Sandwich Attacks</span>
                 </div>
-                <span className="text-xl font-bold text-gray-900">
+                <span className="text-xl font-bold text-white">
                   {stats?.totalSandwichAttacks || 0}
                 </span>
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-3 h-3 rounded-full bg-orange-500"></div>
-                  <span className="text-gray-700">Frontrun Attacks</span>
+                  <span className="text-white/60">Frontrun Attacks</span>
                 </div>
-                <span className="text-xl font-bold text-gray-900">
+                <span className="text-xl font-bold text-white">
                   {stats?.totalFrontrunAttacks || 0}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl shadow-md p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Victim Losses</h3>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-gray-700">Total Losses</span>
-                <span className="text-2xl font-bold text-red-600">
-                  {formatCurrency(stats?.totalVictimLossesUsd || 0)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-700">Avg Loss per Victim</span>
-                <span className="text-xl font-bold text-gray-900">
-                  {formatCurrency((stats?.totalVictimLossesUsd || 0) / (stats?.totalVictims || 1))}
                 </span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Recent Attacks Table */}
-        <div className="bg-white rounded-xl shadow-md overflow-hidden">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-900">Recent MEV Attacks (Last 24h)</h3>
+        <div className="relative rounded-xl isolate">
+          <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
+          <div className="relative bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6">
+            <h3 className="text-xl font-bold text-white mb-6">Victim Losses</h3>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-white/60">Total Losses</span>
+                <span className="text-2xl font-bold text-red-400">
+                  {formatCurrency(stats?.totalVictimLossesUsd || 0)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-white/60">Avg Loss per Victim</span>
+                <span className="text-xl font-bold text-white">
+                  {formatCurrency((stats?.totalVictimLossesUsd || 0) / (stats?.totalVictims || 1))}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Recent Attacks Table */}
+      <div className="relative rounded-xl isolate">
+        <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
+        <div className="relative bg-white/5 backdrop-blur border border-white/10 rounded-xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-white/10">
+            <h3 className="text-xl font-bold text-white">Recent MEV Attacks (Last 24h)</h3>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gray-50">
+              <thead className="bg-white/5">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Attacker</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Victim</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Extracted</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Severity</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Time</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-white/50 uppercase tracking-wider">Type</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-white/50 uppercase tracking-wider">Attacker</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-white/50 uppercase tracking-wider">Victim</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-white/50 uppercase tracking-wider">Extracted</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-white/50 uppercase tracking-wider">Severity</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-white/50 uppercase tracking-wider">Time</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-white/10">
                 {recentAttacks.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-6 py-8 text-center text-gray-500">
+                    <td colSpan={6} className="px-6 py-8 text-center text-white/50">
                       No MEV attacks detected in the last 24 hours
                     </td>
                   </tr>
                 ) : (
                   recentAttacks.slice(0, 10).map((attack, index) => (
-                    <tr key={index} className="hover:bg-gray-50">
+                    <tr key={index} className="hover:bg-white/5 transition-colors">
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="px-3 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                        <span className="px-3 py-1 text-xs font-semibold rounded-full bg-red-500/20 text-red-400 border border-red-500/30">
                           {attack.attackType}
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <code className="text-sm text-gray-900">{formatAddress(attack.attackerAddress)}</code>
+                        <code className="text-sm text-white/80 font-mono">{formatAddress(attack.attackerAddress)}</code>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <code className="text-sm text-gray-900">{formatAddress(attack.victimAddress)}</code>
+                        <code className="text-sm text-white/80 font-mono">{formatAddress(attack.victimAddress)}</code>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-white">
                         {formatCurrency(attack.extractedValueUsd)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`px-3 py-1 text-xs font-semibold rounded-full ${getSeverityColor(attack.severity)}`}>
+                        <span className={`px-3 py-1 text-xs font-semibold rounded-full border ${getSeverityColor(attack.severity)}`}>
                           {attack.severity}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-white/50">
                         {new Date(attack.detectedAt).toLocaleTimeString()}
                       </td>
                     </tr>

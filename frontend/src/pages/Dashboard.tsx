@@ -91,7 +91,7 @@ export default function Dashboard() {
         {/* Market Data Section */}
         <section>
           <h2 className="text-2xl font-bold mb-6">Live Market Data</h2>
-          <div className="relative rounded-lg">
+          <div className="relative rounded-lg isolate">
             <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
             <div className="relative bg-white/5 rounded-lg border border-white/10 p-6">
               <MarketData />
@@ -102,7 +102,7 @@ export default function Dashboard() {
         {/* Bot Detection Overview */}
         <section>
           <h2 className="text-2xl font-bold mb-6">Bot Detection Overview</h2>
-          <div className="relative rounded-lg">
+          <div className="relative rounded-lg isolate">
             <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
             <div className="relative bg-white/5 rounded-lg border border-white/10 p-6">
               <ScanAnalysis />
@@ -113,7 +113,7 @@ export default function Dashboard() {
         {/* User Analysis */}
         <section>
           <h2 className="text-2xl font-bold mb-6">User Analysis</h2>
-          <div className="relative rounded-lg">
+          <div className="relative rounded-lg isolate">
             <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
             <div className="relative bg-white/5 rounded-lg border border-white/10 p-6">
               <UserAnalytics />
@@ -124,7 +124,7 @@ export default function Dashboard() {
         {/* Bot Detection Scan */}
         <section>
           <h2 className="text-2xl font-bold mb-6">Bot Detection Scan</h2>
-          <div className="relative rounded-lg">
+          <div className="relative rounded-lg isolate">
             <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
             <div className="relative bg-white/5 rounded-lg border border-white/10 p-6">
               <BotDetectionScan />
@@ -135,13 +135,13 @@ export default function Dashboard() {
         {/* Detected Bots */}
         <section className="space-y-6">
           <h2 className="text-2xl font-bold mb-6">Detected Bots</h2>
-          <div className="relative rounded-lg">
+          <div className="relative rounded-lg isolate">
             <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
             <div className="relative bg-white/5 rounded-lg border border-white/10 p-6">
               <BotTable type="good" />
             </div>
           </div>
-          <div className="relative rounded-lg">
+          <div className="relative rounded-lg isolate">
             <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
             <div className="relative bg-white/5 rounded-lg border border-white/10 p-6">
               <BotTable type="bad" />
