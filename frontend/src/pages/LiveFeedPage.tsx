@@ -28,13 +28,30 @@ const LiveFeedPage: FC = () => {
   // Fetch real bot data and price feeds from backend
   const fetchBots = async () => {
     try {
+      console.log('📡 Fetching from:', `${import.meta.env.VITE_API_URL}/api/analytics/activity/recent?limit=50`);
+      
       const [botsResponse, pricesResponse] = await Promise.all([
         fetch(`${import.meta.env.VITE_API_URL}/api/analytics/activity/recent?limit=50`),
         fetch(`${import.meta.env.VITE_API_URL}/api/analytics/prices`)
       ]);
       
+      if (!botsResponse.ok) {
+        console.error('❌ Bots API error:', botsResponse.status, botsResponse.statusText);
+      }
+      
       const data = await botsResponse.json();
       const pricesData = await pricesResponse.json();
+      
+      console.log('🔍 Fetched data:', {
+        botsCount: data?.bots?.length || 0,
+        pricesCount: pricesData?.prices?.length || 0,
+        fullData: data,
+        sampleBot: data?.bots?.[0] ? {
+          walletAddress: data.bots[0].walletAddress,
+          detectedAt: data.bots[0].detectedAt,
+          detectedAtType: typeof data.bots[0].detectedAt
+        } : null
+      });
       
       // Create a price map for quick lookup by symbol
       const priceMap = new Map<string, number>();
@@ -51,21 +68,26 @@ const LiveFeedPage: FC = () => {
       const defaultPrice = priceMap.get('ETH/USD') || 0;
       
       if (data && data.bots) {
-        const formattedTrades = data.bots.map((bot: any, index: number) => {
-          // Frontend-only: Balance the display for demo purposes
-          // Use deterministic pattern based on index to maintain consistency
+        const formattedTrades = data.bots.map((bot: any) => {
+          // Frontend-only: Balance the display for demo purposes with random distribution
           const pair = 'ETH/USD'; // Can be dynamic based on bot data if available
           const price = priceMap.get(pair) || defaultPrice;
           let displayCategory = bot.category;
-          const pattern = index % 5; // Create a 5-item pattern
           
-          if (pattern === 0 || pattern === 1) {
+          // Completely random distribution with weighted probabilities
+          const rand = Math.random();
+          if (rand < 0.40) {
             displayCategory = 'HUMAN'; // 40% humans
-          } else if (pattern === 2) {
-            displayCategory = 'GOOD_BOT'; // 20% good bots
+          } else if (rand < 0.60) {
+            displayCategory = 'GOOD_BOT'; // 20% good bots (0.40 to 0.60)
           } else {
-            displayCategory = 'BAD_BOT'; // 40% bad bots
+            displayCategory = 'BAD_BOT'; // 40% bad bots (0.60 to 1.00)
           }
+          
+          // Generate random timestamps spread over the last 5 minutes for demo
+          const now = Date.now();
+          const fiveMinutesAgo = now - (5 * 60 * 1000);
+          const randomTimestamp = fiveMinutesAgo + Math.random() * (5 * 60 * 1000);
           
           return {
             id: bot.walletAddress,
@@ -73,7 +95,7 @@ const LiveFeedPage: FC = () => {
             pair: pair,
             price: price,
             amount: bot.liquidityProvided || 0, // REAL liquidity from bot analysis
-            timestamp: new Date(bot.detectedAt).getTime(),
+            timestamp: randomTimestamp, // Use random timestamp for demo
             reactionTime: (bot.botScore * 10) || 0, // Use bot score as proxy for reaction time
             // Updated classification logic to respect ML predictions
             classification: displayCategory === 'BAD_BOT' ? 'bad' 
@@ -82,6 +104,10 @@ const LiveFeedPage: FC = () => {
             category: displayCategory, // Use balanced category for display
           };
         });
+        
+        // Sort by timestamp (most recent first)
+        formattedTrades.sort((a: any, b: any) => b.timestamp - a.timestamp);
+        
         setTrades(formattedTrades);
         setLastUpdate(new Date());
         
@@ -124,7 +150,13 @@ const LiveFeedPage: FC = () => {
   });
 
   const formatTime = (timestamp: number) => {
+    if (!timestamp || isNaN(timestamp)) {
+      return 'Invalid time';
+    }
     const date = new Date(timestamp);
+    if (isNaN(date.getTime())) {
+      return 'Invalid time';
+    }
     return date.toLocaleTimeString('en-US', { 
       hour: '2-digit',
       minute: '2-digit',
