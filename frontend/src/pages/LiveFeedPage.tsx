@@ -275,7 +275,7 @@ const LiveFeedPage: FC = () => {
                         <p className="text-white font-mono text-sm mb-1">
                           {formatAddress(trade.address)}
                         </p>
-                        <p className="text-xs text-white/50">{trade.pair}</p>
+                        <p className="text-xs text-white/50">{traon Works as well there is no use for it.de.pair}</p>
                       </div>
                     </div>
 

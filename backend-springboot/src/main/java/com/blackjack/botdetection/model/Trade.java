@@ -23,7 +23,8 @@ import lombok.NoArgsConstructor;
 @Table(name = "trades", indexes = {
     @Index(name = "idx_trade_wallet", columnList = "wallet_address"),
     @Index(name = "idx_trade_timestamp", columnList = "timestamp"),
-    @Index(name = "idx_trade_tx_hash", columnList = "transaction_hash")
+    @Index(name = "idx_trade_tx_hash", columnList = "transaction_hash"),
+    @Index(name = "idx_trade_counterparty", columnList = "counterparty_address")
 })
 @Data
 @Builder
@@ -37,6 +38,9 @@ public class Trade {
 
     @Column(name = "wallet_address", nullable = false, length = 42)
     private String walletAddress;
+
+    @Column(name = "counterparty_address", length = 42)
+    private String counterpartyAddress;
 
     @Column(name = "transaction_hash", nullable = false, unique = true, length = 66)
     private String transactionHash;

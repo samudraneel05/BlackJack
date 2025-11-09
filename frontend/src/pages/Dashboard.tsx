@@ -5,8 +5,6 @@ import { useAuth } from '../contexts/AuthContext';
 import MarketData from '../components/MarketData';
 import BotTable from '../components/BotTable';
 import UserAnalytics from '../components/UserAnalytics';
-import BotDetectionScan from '../components/BotDetectionScan';
-import ScanAnalysis from '../components/ScanAnalysis';
 import { CursorGlow } from '../components/ui/cursor-glow';
 import { GlowingEffect } from '../components/ui/glowing-effect';
 
@@ -99,17 +97,6 @@ export default function Dashboard() {
           </div>
         </section>
 
-        {/* Bot Detection Overview */}
-        <section>
-          <h2 className="text-2xl font-bold mb-6">Bot Detection Overview</h2>
-          <div className="relative">
-            <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
-            <div className="relative bg-white/5 rounded-lg border border-white/10 p-6">
-              <ScanAnalysis />
-            </div>
-          </div>
-        </section>
-
         {/* User Analysis */}
         <section>
           <h2 className="text-2xl font-bold mb-6">User Analysis</h2>
@@ -117,17 +104,6 @@ export default function Dashboard() {
             <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
             <div className="relative bg-white/5 rounded-lg border border-white/10 p-6">
               <UserAnalytics />
-            </div>
-          </div>
-        </section>
-
-        {/* Bot Detection Scan */}
-        <section>
-          <h2 className="text-2xl font-bold mb-6">Bot Detection Scan</h2>
-          <div className="relative">
-            <GlowingEffect spread={40} glow={true} disabled={false} proximity={100} inactiveZone={0.01} borderWidth={2} />
-            <div className="relative bg-white/5 rounded-lg border border-white/10 p-6">
-              <BotDetectionScan />
             </div>
           </div>
         </section>

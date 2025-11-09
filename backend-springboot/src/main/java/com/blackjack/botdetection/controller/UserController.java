@@ -4,10 +4,12 @@ import com.blackjack.botdetection.dto.BotAnalysisResult;
 import com.blackjack.botdetection.dto.BotStatusResponse;
 import com.blackjack.botdetection.dto.TradeResponse;
 import com.blackjack.botdetection.dto.UserAnalyticsResponse;
+import com.blackjack.botdetection.dto.WalletNetworkResponse;
 import com.blackjack.botdetection.model.DetectedBot;
 import com.blackjack.botdetection.service.BotDetectionService;
 import com.blackjack.botdetection.service.TradeService;
 import com.blackjack.botdetection.service.UserAnalyticsService;
+import com.blackjack.botdetection.service.WalletNetworkService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -31,6 +33,7 @@ public class UserController {
     private final BotDetectionService botDetectionService;
     private final TradeService tradeService;
     private final UserAnalyticsService userAnalyticsService;
+    private final WalletNetworkService walletNetworkService;
 
     /**
      * GET /api/user/:address/status
@@ -179,6 +182,23 @@ public class UserController {
             case HUMAN:
             default:
                 return "Normal human trading behavior";
+        }
+    }
+    
+    /**
+     * GET /api/user/:address/network
+     * Get trading network graph for a wallet
+     */
+    @GetMapping("/{address}/network")
+    public ResponseEntity<WalletNetworkResponse> getWalletNetwork(@PathVariable String address) {
+        log.info("Building trading network for address: {}", address);
+        
+        try {
+            WalletNetworkResponse network = walletNetworkService.buildTradingNetwork(address);
+            return ResponseEntity.ok(network);
+        } catch (Exception e) {
+            log.error("Error building network for address {}: {}", address, e.getMessage(), e);
+            return ResponseEntity.internalServerError().build();
         }
     }
 }

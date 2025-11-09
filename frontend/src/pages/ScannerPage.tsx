@@ -1,7 +1,6 @@
 import { FC, useState, useEffect } from 'react';
 import { Search, AlertTriangle, Shield, TrendingUp, Clock, Activity } from 'lucide-react';
-import BotDetectionScan from '../components/BotDetectionScan';
-import ScanAnalysis from '../components/ScanAnalysis';
+import WalletNetworkGraph from '../components/WalletNetworkGraph';
 
 const ScannerPage: FC = () => {
   const [scanAddress, setScanAddress] = useState('');
@@ -249,45 +248,16 @@ const ScannerPage: FC = () => {
         </div>
       )}
 
-      {/* Scanner Tools */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Bot Detection Component */}
-        <div>
-          <h2 className="text-xl font-bold text-white mb-4">Quick Scan Tool</h2>
-          <BotDetectionScan />
+      {/* Trading Network Visualization */}
+      {scanResult && (
+        <div className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-8">
+          <h2 className="text-xl font-bold text-white mb-6">Trading Network</h2>
+          <p className="text-white/50 mb-6">
+            Interactive visualization of wallets that traded with <span className="text-white font-mono">{scanResult.walletAddress}</span>
+          </p>
+          <WalletNetworkGraph walletAddress={scanResult.walletAddress} />
         </div>
-
-        {/* Analysis Component */}
-        <div>
-          <h2 className="text-xl font-bold text-white mb-4">Bot Analysis</h2>
-          <ScanAnalysis />
-        </div>
-      </div>
-
-      {/* Information Box */}
-      <div className="bg-white/5 border border-white/10 rounded-xl p-6">
-        <h3 className="text-lg font-bold text-white/70 mb-3">How Bot Detection Works</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
-          <div>
-            <h4 className="text-white font-semibold mb-2">1. Reaction Time Analysis</h4>
-            <p className="text-white/50">
-              Measures time between price updates and trades. Bots typically react in &lt;100ms.
-            </p>
-          </div>
-          <div>
-            <h4 className="text-white font-semibold mb-2">2. Pattern Recognition</h4>
-            <p className="text-white/50">
-              Identifies repetitive trading patterns and consistent behavior across time periods.
-            </p>
-          </div>
-          <div>
-            <h4 className="text-white font-semibold mb-2">3. Behavioral Scoring</h4>
-            <p className="text-white/50">
-              Assigns 0-100 score based on multiple signals. Scores &gt;60 indicate bot behavior.
-            </p>
-          </div>
-        </div>
-      </div>
+      )}
     </div>
   );
 };
