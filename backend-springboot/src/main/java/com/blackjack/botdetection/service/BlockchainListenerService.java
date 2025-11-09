@@ -35,8 +35,9 @@ public class BlockchainListenerService {
     /**
      * Scheduled task to listen for new blocks
      * Runs every 5 seconds
+     * TEMPORARILY DISABLED - Web3 connection not required for demo
      */
-    @Scheduled(fixedDelay = 5000)
+    // @Scheduled(fixedDelay = 5000)
     @Async
     public void listenToNewBlocks() {
         // Check if blockchain is available

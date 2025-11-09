@@ -13,6 +13,7 @@ import CommandCenter from './pages/CommandCenter';
 import LiveFeedPage from './pages/LiveFeedPage';
 import DetectedBotsPage from './pages/DetectedBotsPage';
 import ScannerPage from './pages/ScannerPage';
+import MevDashboard from './pages/MevDashboard';
 
 function App() {
   return (
@@ -69,6 +70,16 @@ function App() {
               <ProtectedRoute>
                 <MainLayout>
                   <ScannerPage />
+                </MainLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/mev-dashboard"
+            element={
+              <ProtectedRoute>
+                <MainLayout>
+                  <MevDashboard />
                 </MainLayout>
               </ProtectedRoute>
             }
