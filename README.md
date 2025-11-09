@@ -1,6 +1,8 @@
-# 🛡️ Trading Bot Detection System
+# 🛡️ Trading Bot Detection System + MEV Protection
 
 A comprehensive blockchain-based system for detecting and categorizing trading bots using real-time price feeds from Pyth Network. This system analyzes trading patterns, reaction times, and behavioral signals to identify automated trading bots and classify them into categories (Human, Good Bot, Bad Bot).
+
+**🆕 NEW: MEV Detection & Automated Defense Layer** - Real-time sandwich attack detection, frontrunning protection, and automated bot blocking with Flashbots integration.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Solidity](https://img.shields.io/badge/Solidity-0.8.19-blue.svg)](https://soliditylang.org/)
@@ -17,6 +19,7 @@ A comprehensive blockchain-based system for detecting and categorizing trading b
 - [Installation](#-installation)
 - [Configuration](#-configuration)
 - [Running the Application](#-running-the-application)
+- [Docker Deployment](#-docker-deployment-recommended)
 - [Smart Contract Deployment](#-smart-contract-deployment)
 - [API Endpoints](#-api-endpoints)
 - [Bot Detection Algorithm](#-bot-detection-algorithm)
@@ -41,9 +44,11 @@ The Trading Bot Detection System is a full-stack decentralized application (dApp
 
 - **Real-time Trade Monitoring**: Listens to blockchain events and analyzes trades as they occur
 - **Bot Classification**: Categorizes traders into Human, Good Bot (market makers, arbitrage), and Bad Bot (manipulative, front-running)
+- **MEV Attack Detection**: Identifies sandwich attacks, frontrunning, and value extraction in real-time
+- **Automated Defense**: Auto-blocks malicious MEV bots and routes transactions via Flashbots Protect
 - **Behavioral Analysis**: Analyzes reaction times, trade patterns, frequency, and timing
 - **Live Price Streaming**: Uses Pyth Network's Hermes WebSocket for sub-second price updates
-- **User Dashboard**: Provides analytics, trade history, and bot detection insights
+- **User Dashboard**: Provides analytics, trade history, bot detection, and MEV protection insights
 - **Subscription System**: Integrates with Supabase for user management and premium features
 
 ## ✨ Features
@@ -59,6 +64,21 @@ The Trading Bot Detection System is a full-stack decentralized application (dApp
 - ✅ **User Analytics Dashboard**: Visualize trading patterns and statistics
 - ✅ **Wallet Integration**: MetaMask and other Web3 wallet support
 - ✅ **Subscription Management**: Premium features with Supabase integration
+
+### 🆕 MEV Detection & Defense Features
+
+- 🛡️ **Sandwich Attack Detection**: Identifies 3-transaction MEV patterns (frontrun → victim → backrun)
+- 🎯 **Frontrun Detection**: Detects high gas price manipulation and transaction ordering attacks
+- 📊 **MEV Bot Tracking**: Maintains registry of known MEV bots with attack statistics
+- 👥 **Victim Analytics**: Tracks users affected by MEV attacks and total losses
+- 🚫 **Auto-Blocking**: Automatically blocks bots exceeding risk threshold (score ≥ 90)
+- 🔒 **Flashbots Integration**: Routes high-value transactions via Flashbots Protect RPC
+- 📈 **Dynamic Slippage**: Calculates optimal slippage based on real-time MEV risk
+- 🎨 **Attack Visualization**: Beautiful 3-transaction flow diagrams for sandwich attacks
+- 💰 **Value Tracking**: Monitors total extracted value and victim losses in real-time
+- ⚡ **Real-time Dashboard**: Live MEV statistics, recent attacks, and defense status
+
+**Quick Start for MEV Features:** See [MEV_QUICKSTART.md](MEV_QUICKSTART.md) for 5-minute setup guide.
 
 ### Detection Signals
 
@@ -332,7 +352,106 @@ cd frontend
 npm run dev  # Vite dev server with HMR
 ```
 
-## 📝 Smart Contract Deployment
+## � Docker Deployment (Recommended)
+
+### Quick Start with Docker
+
+The easiest way to run the entire application stack is using Docker:
+
+```bash
+# Start all services (PostgreSQL, Backend, ML Service, Frontend)
+./docker-manage.sh start
+
+# Or manually with docker-compose
+docker-compose up -d
+```
+
+**What gets deployed:**
+- PostgreSQL database
+- Spring Boot backend (port 8080)
+- Python ML service (port 5000)
+- React frontend with Nginx (port 80)
+
+### Docker Management Commands
+
+The `docker-manage.sh` script provides convenient commands:
+
+```bash
+# Build all Docker images
+./docker-manage.sh build
+
+# Start development environment
+./docker-manage.sh start
+
+# Start production environment with resource limits
+./docker-manage.sh start-prod
+
+# Stop all services
+./docker-manage.sh stop
+
+# View logs
+./docker-manage.sh logs
+
+# Check service health
+./docker-manage.sh health
+
+# Clean up containers and volumes
+./docker-manage.sh clean
+```
+
+### Production Deployment
+
+For production with SSL and optimized settings:
+
+```bash
+# 1. Update production environment variables
+cp .env.example .env.prod
+# Edit .env.prod with production values
+
+# 2. Add SSL certificates (see nginx/ssl/README.md)
+# Place cert.pem and key.pem in nginx/ssl/
+
+# 3. Update nginx configuration
+# Edit nginx/nginx.conf and uncomment SSL sections
+
+# 4. Start production stack
+./docker-manage.sh start-prod
+```
+
+### Docker Documentation
+
+For comprehensive Docker documentation, see:
+- **[DOCKER_QUICKSTART.md](DOCKER_QUICKSTART.md)** - 5-minute Docker setup guide
+- **[DOCKER_GUIDE.md](DOCKER_GUIDE.md)** - Complete Docker deployment documentation
+
+### Environment Variables for Docker
+
+The Docker setup uses these key environment files:
+- `.env` - Development environment
+- `.env.prod` - Production environment
+
+Key variables:
+```env
+# Database
+DB_HOST=postgres
+DB_PORT=5432
+DB_NAME=blackjack
+DB_USERNAME=blackjack
+DB_PASSWORD=your_secure_password
+
+# Backend
+BACKEND_PORT=8080
+SPRING_PROFILES_ACTIVE=docker
+
+# ML Service
+ML_SERVICE_PORT=5000
+
+# Frontend
+FRONTEND_PORT=80
+VITE_API_URL=http://localhost:8080
+```
+
+## �📝 Smart Contract Deployment
 
 ### Deploy to Sepolia Testnet
 
@@ -588,9 +707,20 @@ Trading_Bot_Detection/
 
 For more detailed information, refer to these guides:
 
+### Core Documentation
+- **[START_HERE.md](./START_HERE.md)** - Quick start guide for new developers
 - **[SETUP_INSTRUCTIONS.md](./SETUP_INSTRUCTIONS.md)** - Detailed setup guide
 - **[BACKEND_INTEGRATION_GUIDE.md](./BACKEND_INTEGRATION_GUIDE.md)** - Backend integration
 - **[FRONTEND_README.md](./frontend/FRONTEND_README.md)** - Frontend documentation
+
+### Docker & Deployment
+- **[DOCKER_QUICKSTART.md](./DOCKER_QUICKSTART.md)** - 5-minute Docker setup guide ⭐
+- **[DOCKER_GUIDE.md](./DOCKER_GUIDE.md)** - Complete Docker deployment documentation
+- **[nginx/ssl/README.md](./nginx/ssl/README.md)** - SSL certificate setup guide
+
+### Feature Guides
+- **[MEV_QUICKSTART.md](./MEV_QUICKSTART.md)** - MEV detection quick start
+- **[MEV_FEATURE_GUIDE.md](./MEV_FEATURE_GUIDE.md)** - Complete MEV feature guide
 - **[SIMULATION_GUIDE.md](./SIMULATION_GUIDE.md)** - Testing and simulation
 - **[SUBSCRIPTION_FLOW.md](./SUBSCRIPTION_FLOW.md)** - Subscription system
 - **[WALLET_CONNECTION_GUIDE.md](./WALLET_CONNECTION_GUIDE.md)** - Wallet integration

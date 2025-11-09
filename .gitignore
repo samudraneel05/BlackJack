@@ -1,4 +1,21 @@
 node_modules
 .env
+.env.prod
 backend/logs/
 backend/logs/
+
+# Docker volumes and data
+postgres_data/
+backend_logs/
+ml_models/
+nginx_cache/
+nginx_logs/
+
+# Docker environment files
+.env.docker.local
+.env.prod.local
+
+# SSL certificates (if any)
+nginx/ssl/*.pem
+nginx/ssl/*.key
+nginx/ssl/*.crt

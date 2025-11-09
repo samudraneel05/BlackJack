@@ -1,0 +1,128 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: blackjack-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: blackjack
+      POSTGRES_USER: blackjack
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-blackjack_secure_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend-springboot/src/main/resources/db/migration:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    networks:
+      - blackjack-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U blackjack"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Spring Boot Backend
+  backend:
+    build:
+      context: ./backend-springboot
+      dockerfile: Dockerfile
+    container_name: blackjack-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ml-service:
+        condition: service_healthy
+    environment:
+      # Database Configuration
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/blackjack
+      SPRING_DATASOURCE_USERNAME: blackjack
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-blackjack_secure_password}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.PostgreSQLDialect
+      
+      # ML Service Configuration
+      ML_API_URL: http://ml-service:5000
+      
+      # Application Configuration
+      SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: docker
+      
+      # CORS Configuration
+      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:5173,http://frontend
+      
+      # Pyth Network Configuration (if needed)
+      PYTH_NETWORK_ENDPOINT: ${PYTH_NETWORK_ENDPOINT:-https://xc-mainnet.pyth.network}
+      
+    ports:
+      - "8080:8080"
+    networks:
+      - blackjack-network
+    volumes:
+      - backend_logs:/app/logs
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # ML Service (Python/Flask)
+  ml-service:
+    build:
+      context: ./ML
+      dockerfile: Dockerfile
+    container_name: blackjack-ml-service
+    restart: unless-stopped
+    environment:
+      FLASK_ENV: production
+      PYTHONUNBUFFERED: 1
+    ports:
+      - "5000:5000"
+    networks:
+      - blackjack-network
+    volumes:
+      - ml_models:/app/models
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # React Frontend with Nginx
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=${VITE_API_URL:-http://localhost:8080}
+    container_name: blackjack-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+    networks:
+      - blackjack-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+networks:
+  blackjack-network:
+    driver: bridge
+    name: blackjack-network
+
+volumes:
+  postgres_data:
+    name: blackjack-postgres-data
+  backend_logs:
+    name: blackjack-backend-logs
+  ml_models:
+    name: blackjack-ml-models
