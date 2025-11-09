@@ -1,6 +1,6 @@
-# 🛡️ Trading Bot Detection System
+# 🛡️ Blackjack
 
-A comprehensive blockchain-based system for detecting and categorizing trading bots using real-time price feeds from Pyth Network. This system analyzes trading patterns, reaction times, and behavioral signals to identify automated trading bots and classify them into categories (Human, Good Bot, Bad Bot).
+A comprehensive blockchain-based system for detecting and categorizing trading bots using real-time price feeds from Pyth Network. This system analyzes trading patterns, reaction times, and behavioral signals to identify automated trading bots and classify them into categories (Human, Good Bot, Bad Bot). Also prevents and defends against MEV (Maximal Extractable Value) based attacks.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Solidity](https://img.shields.io/badge/Solidity-0.8.19-blue.svg)](https://soliditylang.org/)
