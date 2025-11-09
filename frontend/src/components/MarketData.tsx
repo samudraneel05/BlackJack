@@ -10,11 +10,14 @@ interface PriceData {
   history: { time: string; price: number }[];
 }
 
-// Map Pyth price IDs to readable asset names
+// Map symbols to readable asset names
 const ASSET_NAMES: Record<string, string> = {
-  'e62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43': 'BTC',
-  'ff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace': 'ETH',
-  'ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d': 'SOL',
+  'BTC/USD': 'BTC',
+  'ETH/USD': 'ETH',
+  'SOL/USD': 'SOL',
+  'BTCUSD': 'BTC',
+  'ETHUSD': 'ETH',
+  'SOLUSD': 'SOL',
 };
 
 type ChartType = 'line' | 'area' | 'bar';
@@ -39,6 +42,12 @@ export default function MarketData() {
         if (!response.ok) throw new Error('Failed to fetch prices');
         const data = await response.json();
         
+        console.log('API Response:', data);
+        
+        // API returns { success: true, prices: [...], timestamp: ... }
+        const pricesArray = data.prices || [];
+        console.log('Prices array:', pricesArray);
+        
         // Update price history for charts with timestamp
         const now = new Date();
         const timeString = now.toLocaleTimeString('en-US', { 
@@ -52,42 +61,66 @@ export default function MarketData() {
           const newHistory = { ...prevHistory };
 
           // Transform Pyth data to display format
-          const transformed: PriceData[] = Object.entries(data.prices).map(([priceId, priceInfo]: [string, any]) => {
-            const asset = ASSET_NAMES[priceId] || priceId.slice(0, 6);
-            
-            // Initialize history array if needed
-            if (!newHistory[asset]) {
-              newHistory[asset] = [];
-            }
-            
-            // Add new price point at the end (right side)
-            newHistory[asset] = [...newHistory[asset], { time: timeString, price: priceInfo.price }];
-            
-            // Keep only last 30 data points for smooth scrolling
-            if (newHistory[asset].length > 30) {
-              newHistory[asset] = newHistory[asset].slice(-30);
-            }
-            
-            // Calculate price change
-            const history = newHistory[asset];
-            const change = history.length > 1 
-              ? ((priceInfo.price - history[0].price) / history[0].price) * 100 
-              : 0;
+          const transformed: PriceData[] = pricesArray
+            .filter((priceInfo: any) => {
+              // Filter out invalid data
+              const hasPrice = priceInfo.price || priceInfo.formattedPrice;
+              const hasSymbol = priceInfo.symbol;
+              return hasPrice && hasSymbol;
+            })
+            .map((priceInfo: any) => {
+              // Get asset name from symbol (e.g., "BTC/USD" -> "BTC")
+              const asset = ASSET_NAMES[priceInfo.symbol] || priceInfo.symbol.split('/')[0];
+              
+              console.log(`Processing ${asset} (${priceInfo.symbol}):`, priceInfo);
+              
+              // Initialize history array if needed
+              if (!newHistory[asset]) {
+                newHistory[asset] = [];
+              }
+              
+              // Add new price point at the end (right side)
+              const priceValue = parseFloat(priceInfo.price) || parseFloat(priceInfo.formattedPrice) || 0;
+              newHistory[asset] = [...newHistory[asset], { time: timeString, price: priceValue }];
+              
+              // Keep only last 30 data points for smooth scrolling
+              if (newHistory[asset].length > 30) {
+                newHistory[asset] = newHistory[asset].slice(-30);
+              }
+              
+              // Calculate price change
+              const history = newHistory[asset];
+              const change = history.length > 1 
+                ? ((priceValue - history[0].price) / history[0].price) * 100 
+                : 0;
 
-            return {
-              asset,
-              price: priceInfo.price,
-              change,
-              confidence: priceInfo.confidence,
-              history: [...history],
-            };
-          });
+              return {
+                asset,
+                price: priceValue,
+                change,
+                confidence: parseFloat(priceInfo.confidence) || 0,
+                history: [...history],
+              };
+            })
+            .sort((a: PriceData, b: PriceData) => {
+              // Sort BTC, ETH, SOL, then others
+              const order = ['BTC', 'ETH', 'SOL'];
+              const aIndex = order.indexOf(a.asset);
+              const bIndex = order.indexOf(b.asset);
+              if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
+              if (aIndex !== -1) return -1;
+              if (bIndex !== -1) return 1;
+              return a.asset.localeCompare(b.asset);
+            });
 
+          console.log('Transformed data count:', transformed.length);
+          console.log('Transformed assets:', transformed.map(t => t.asset));
           setPriceData(transformed);
           return newHistory;
         });
         setLoading(false);
       } catch (err: any) {
+        console.error('Error fetching prices:', err);
         setError(err.message || 'Error fetching prices');
         setLoading(false);
       }
@@ -119,16 +152,16 @@ export default function MarketData() {
   const renderChart = (data: PriceData) => {
     const chartProps = {
       data: data.history,
-      margin: { top: 5, right: 5, left: 5, bottom: 5 }
+      margin: { top: 10, right: 10, left: 0, bottom: 5 }
     };
 
     const tooltipStyle = {
       contentStyle: {
-        backgroundColor: '#1e293b',
-        border: '1px solid #334155',
+        backgroundColor: 'rgba(0, 0, 0, 0.9)',
+        border: '1px solid rgba(255, 255, 255, 0.1)',
         borderRadius: '8px',
       },
-      labelStyle: { color: '#94a3b8' }
+      labelStyle: { color: 'rgba(255, 255, 255, 0.7)' }
     };
 
     switch (chartType) {
@@ -138,25 +171,25 @@ export default function MarketData() {
             <AreaChart {...chartProps}>
               <defs>
                 <linearGradient id={`gradient-${data.asset}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.8}/>
-                  <stop offset="95%" stopColor="#06b6d4" stopOpacity={0}/>
+                  <stop offset="5%" stopColor="#ffffff" stopOpacity={0.3}/>
+                  <stop offset="95%" stopColor="#ffffff" stopOpacity={0}/>
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.3} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" opacity={0.5} />
               <XAxis 
                 dataKey="time" 
-                stroke="#64748b" 
-                fontSize={10}
+                stroke="rgba(255, 255, 255, 0.3)" 
+                fontSize={9}
                 interval="preserveStartEnd"
                 tickFormatter={(value) => value.split(':').slice(1).join(':')}
               />
-              <YAxis domain={['auto', 'auto']} stroke="#64748b" fontSize={10} />
+              <YAxis domain={['auto', 'auto']} stroke="rgba(255, 255, 255, 0.3)" fontSize={9} />
               <Tooltip {...tooltipStyle} />
               <Area 
                 type="monotone" 
                 dataKey="price" 
-                stroke="#06b6d4" 
-                strokeWidth={2}
+                stroke="#ffffff" 
+                strokeWidth={1.5}
                 fill={`url(#gradient-${data.asset})`}
                 animationDuration={800}
                 animationEasing="ease-in-out"
@@ -170,19 +203,19 @@ export default function MarketData() {
         return (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart {...chartProps}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.3} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" opacity={0.5} />
               <XAxis 
                 dataKey="time" 
-                stroke="#64748b" 
-                fontSize={10}
+                stroke="rgba(255, 255, 255, 0.3)" 
+                fontSize={9}
                 interval="preserveStartEnd"
                 tickFormatter={(value) => value.split(':').slice(1).join(':')}
               />
-              <YAxis domain={['auto', 'auto']} stroke="#64748b" fontSize={10} />
+              <YAxis domain={['auto', 'auto']} stroke="rgba(255, 255, 255, 0.3)" fontSize={9} />
               <Tooltip {...tooltipStyle} />
               <Bar 
                 dataKey="price" 
-                fill="#06b6d4"
+                fill="rgba(255, 255, 255, 0.2)"
                 radius={[4, 4, 0, 0]}
                 animationDuration={800}
                 animationEasing="ease-in-out"
@@ -197,23 +230,23 @@ export default function MarketData() {
         return (
           <ResponsiveContainer width="100%" height="100%">
             <LineChart {...chartProps}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.3} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" opacity={0.5} />
               <XAxis 
                 dataKey="time" 
-                stroke="#64748b" 
-                fontSize={10}
+                stroke="rgba(255, 255, 255, 0.3)" 
+                fontSize={9}
                 interval="preserveStartEnd"
                 tickFormatter={(value) => value.split(':').slice(1).join(':')}
               />
-              <YAxis domain={['auto', 'auto']} stroke="#64748b" fontSize={10} />
+              <YAxis domain={['auto', 'auto']} stroke="rgba(255, 255, 255, 0.3)" fontSize={9} />
               <Tooltip {...tooltipStyle} />
               <Line 
                 type="monotone" 
                 dataKey="price" 
-                stroke="#06b6d4" 
-                strokeWidth={2.5}
+                stroke="#ffffff" 
+                strokeWidth={2}
                 dot={false}
-                activeDot={{ r: 5 }}
+                activeDot={{ r: 4, fill: '#ffffff' }}
                 animationDuration={800}
                 animationEasing="ease-in-out"
                 isAnimationActive={true}
@@ -225,25 +258,25 @@ export default function MarketData() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="h-full flex flex-col gap-4">
       {/* Header with Chart Type Selector */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
           <div>
-            <p className="text-sm font-medium text-white">Live Market Data</p>
-            <p className="text-xs text-slate-400">Pyth Network • Updates every 5s</p>
+            <p className="text-sm font-medium text-white [font-family:'Inter',sans-serif]">Live Market Data</p>
+            <p className="text-xs text-white/40">Pyth Network • Updates every 5s</p>
           </div>
         </div>
         
         {/* Chart Type Selector */}
-        <div className="flex items-center gap-2 bg-slate-800/50 rounded-lg p-1">
+        <div className="flex items-center gap-1.5 bg-white/5 rounded-lg p-1">
           <button
             onClick={() => setChartType('line')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium transition-all ${
               chartType === 'line' 
-                ? 'bg-cyan-500 text-white shadow-lg' 
-                : 'text-slate-400 hover:text-white hover:bg-slate-700'
+                ? 'bg-white/10 text-white border border-white/20' 
+                : 'text-white/50 hover:text-white hover:bg-white/5'
             }`}
           >
             <Activity className="w-3.5 h-3.5" />
@@ -251,10 +284,10 @@ export default function MarketData() {
           </button>
           <button
             onClick={() => setChartType('area')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium transition-all ${
               chartType === 'area' 
-                ? 'bg-cyan-500 text-white shadow-lg' 
-                : 'text-slate-400 hover:text-white hover:bg-slate-700'
+                ? 'bg-white/10 text-white border border-white/20' 
+                : 'text-white/50 hover:text-white hover:bg-white/5'
             }`}
           >
             <LineChartIcon className="w-3.5 h-3.5" />
@@ -262,10 +295,10 @@ export default function MarketData() {
           </button>
           <button
             onClick={() => setChartType('bar')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium transition-all ${
               chartType === 'bar' 
-                ? 'bg-cyan-500 text-white shadow-lg' 
-                : 'text-slate-400 hover:text-white hover:bg-slate-700'
+                ? 'bg-white/10 text-white border border-white/20' 
+                : 'text-white/50 hover:text-white hover:bg-white/5'
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5" />
@@ -274,31 +307,36 @@ export default function MarketData() {
         </div>
       </div>
       
-      {/* Price Cards Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* Price Cards Grid - Optimized for expanded space */}
+      <div className="flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 min-h-0 overflow-y-auto">
+        {priceData.length === 0 && !loading && (
+          <div className="col-span-full text-center text-white/50 py-8">
+            No price data available
+          </div>
+        )}
         {priceData.map((data) => (
-          <div key={data.asset} className="bg-slate-900/50 backdrop-blur border border-slate-800 rounded-xl overflow-hidden shadow-xl hover:border-cyan-500/50 hover:shadow-cyan-500/10 transition-all">
-            {/* Card Header */}
-            <div className="p-6 pb-4 border-b border-slate-800">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-2xl font-bold text-white">{data.asset}/USD</h3>
+          <div key={data.asset} className="bg-white/5 backdrop-blur border border-white/10 rounded-lg overflow-hidden hover:border-white/20 hover:bg-white/[0.07] transition-all flex flex-col">
+            {/* Card Header - Compact */}
+            <div className="p-4 pb-3 border-b border-white/10 shrink-0">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-xl font-bold text-white [font-family:'Inter',sans-serif]">{data.asset}/USD</h3>
               </div>
               
               <div>
-                <div className="text-4xl font-mono font-bold text-white mb-1">
+                <div className="text-3xl font-mono font-bold text-white mb-1 [font-family:'Inter',sans-serif]">
                   ${data.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </div>
-                <div className="flex items-center gap-2 text-xs text-slate-400">
+                <div className="flex items-center gap-2 text-xs text-white/40">
                   <span>Confidence: ±${data.confidence.toFixed(2)}</span>
                   <span>•</span>
-                  <span>{data.history.length} data points</span>
+                  <span>{data.history.length} pts</span>
                 </div>
               </div>
             </div>
             
-            {/* Chart */}
-            <div className="p-4 bg-slate-950/30">
-              <div className="h-48">
+            {/* Chart - Takes remaining space */}
+            <div className="flex-1 p-3 bg-black/20 min-h-0">
+              <div className="h-full w-full">
                 {renderChart(data)}
               </div>
             </div>

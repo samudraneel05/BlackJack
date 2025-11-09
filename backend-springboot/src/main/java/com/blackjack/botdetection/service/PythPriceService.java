@@ -42,6 +42,9 @@ public class PythPriceService {
     @Value("${pyth.price-ids.btc-usd}")
     private String btcUsdPriceId;
 
+    @Value("${pyth.price-ids.sol-usd}")
+    private String solUsdPriceId;
+
     /**
      * Fetch latest prices from Pyth Network
      * Scheduled to run every 5 seconds
@@ -52,7 +55,7 @@ public class PythPriceService {
         try {
             log.debug("Fetching latest prices from Pyth Network");
             
-            List<String> priceIds = Arrays.asList(ethUsdPriceId, btcUsdPriceId);
+            List<String> priceIds = Arrays.asList(ethUsdPriceId, btcUsdPriceId, solUsdPriceId);
             Map<String, PriceResponse> prices = fetchPrices(priceIds);
 
             // Save to database
@@ -194,14 +197,17 @@ public class PythPriceService {
         String normalizedPriceId = priceId.startsWith("0x") ? priceId.substring(2) : priceId;
         String normalizedEthId = ethUsdPriceId.startsWith("0x") ? ethUsdPriceId.substring(2) : ethUsdPriceId;
         String normalizedBtcId = btcUsdPriceId.startsWith("0x") ? btcUsdPriceId.substring(2) : btcUsdPriceId;
+        String normalizedSolId = solUsdPriceId.startsWith("0x") ? solUsdPriceId.substring(2) : solUsdPriceId;
         
         if (normalizedPriceId.equals(normalizedEthId)) {
             return "ETH/USD";
         } else if (normalizedPriceId.equals(normalizedBtcId)) {
             return "BTC/USD";
+        } else if (normalizedPriceId.equals(normalizedSolId)) {
+            return "SOL/USD";
         }
         
-        log.warn("Unknown price ID: {}, ETH ID: {}, BTC ID: {}", priceId, ethUsdPriceId, btcUsdPriceId);
+        log.warn("Unknown price ID: {}, ETH ID: {}, BTC ID: {}, SOL ID: {}", priceId, ethUsdPriceId, btcUsdPriceId, solUsdPriceId);
         return "UNKNOWN";
     }
 

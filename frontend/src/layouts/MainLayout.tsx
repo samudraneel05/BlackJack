@@ -10,17 +10,19 @@ interface MainLayoutProps {
 interface PriceData {
   symbol: string;
   price: number;
-  change24h?: number;
 }
 
 const MainLayout: FC<MainLayoutProps> = ({ children }) => {
   const { walletAddress, subscription } = useAuth();
   const [copied, setCopied] = useState(false);
   const [prices, setPrices] = useState<PriceData[]>([
-    { symbol: 'ETH/USD', price: 0, change24h: 0 },
-    { symbol: 'BTC/USD', price: 0, change24h: 0 },
-    { symbol: 'USDC/USD', price: 1.00, change24h: 0 },
+    { symbol: 'BTC/USD', price: 0 },
+    { symbol: 'ETH/USD', price: 0 },
+    { symbol: 'SOL/USD', price: 0 },
   ]);
+
+  // Define fixed order for display
+  const SYMBOL_ORDER = ['BTC/USD', 'ETH/USD', 'SOL/USD'];
 
   useEffect(() => {
     const fetchPrices = async () => {
@@ -30,12 +32,23 @@ const MainLayout: FC<MainLayoutProps> = ({ children }) => {
         if (response.ok) {
           const data = await response.json();
           if (data.prices && Array.isArray(data.prices)) {
-            const updatedPrices = data.prices.map((p: any) => ({
-              symbol: p.symbol || 'UNKNOWN',
-              price: parseFloat(p.formattedPrice?.replace(/[$,]/g, '') || p.price || '0'),
-              change24h: p.change24h || 0,
-            }));
-            setPrices(updatedPrices);
+            // Create a map for quick lookup
+            const priceMap = new Map<string, PriceData>();
+            
+            data.prices.forEach((p: any) => {
+              const priceData: PriceData = {
+                symbol: p.symbol || 'UNKNOWN',
+                price: parseFloat(p.formattedPrice?.replace(/[$,]/g, '') || p.price || '0'),
+              };
+              priceMap.set(priceData.symbol, priceData);
+            });
+
+            // Sort according to fixed order
+            const sortedPrices: PriceData[] = SYMBOL_ORDER
+              .map(symbol => priceMap.get(symbol))
+              .filter((p): p is PriceData => p !== undefined && p.price > 0); // Only show prices that loaded
+
+            setPrices(sortedPrices);
           }
         }
       } catch (error) {
@@ -82,9 +95,6 @@ const MainLayout: FC<MainLayoutProps> = ({ children }) => {
                   <span className="text-white/40">{price.symbol}</span>
                   <span className="text-white font-mono">
                     ${price.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </span>
-                  <span className={(price.change24h || 0) >= 0 ? 'text-green-400' : 'text-red-400'}>
-                    {(price.change24h || 0) >= 0 ? '+' : ''}{(price.change24h || 0).toFixed(2)}%
                   </span>
                 </div>
               ))}
