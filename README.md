@@ -356,19 +356,3 @@ Open your browser and navigate to:
 - **Backend API**: http://localhost:3001
 - **Health Check**: http://localhost:3001/health
 
-### Development Mode
-
-For development with auto-reload:
-
-**Backend:**
-```bash
-cd backend-springboot
-npm run dev  # Uses nodemon for auto-restart
-```
-
-**Frontend:**
-```bash
-cd frontend
-npm run dev  # Vite dev server with HMR
-```
-
