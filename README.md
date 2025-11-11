@@ -57,7 +57,7 @@ The Trading Bot Detection System is a full-stack decentralized application (dApp
 - **Smart Contracts** on Ethereum (Sepolia testnet) for on-chain bot detection and flagging
 - **Machine Learning-inspired algorithms** for pattern recognition and behavioral analysis (experiments and scripts live in `ML/`)
 - **React Frontend** with wallet integration for user interaction
-- **Express.js Backend** for API services and WebSocket streaming
+- **Springboot Backend** for API services and WebSocket streaming
 
 ### Key Capabilities
 
@@ -100,7 +100,7 @@ The system analyzes multiple signals to determine bot behavior:
 └────────────────────────┬────────────────────────────────────┘
 								 │ HTTP/WebSocket
 ┌────────────────────────▼────────────────────────────────────┐
-│                    Backend (Express.js)                      │
+│                    Backend (Springboot)                      │
 │  - REST API  - Bot Detection Service  - Price Streaming     │
 └──────┬──────────────────┬──────────────────────┬────────────┘
 		 │                  │                      │
