@@ -121,12 +121,11 @@ The system analyzes multiple signals to determine bot behavior:
 - Ethers.js for blockchain interaction
 - React Router for navigation
 
-**Backend (Node.js + Express)**
+**Backend (Spring framework)**
 - RESTful API endpoints
 - WebSocket for real-time updates
 - Pyth Hermes client for price streaming
-- Ethers.js for contract interaction
-- Winston for logging
+- Web3J for contract interaction
 
 **Smart Contracts (Solidity)**
 - BotDetectorWithPyth contract
@@ -232,21 +231,16 @@ contracts/
 - **TypeScript** - Type safety
 - **Vite** - Build tool and dev server
 - **TailwindCSS** - Utility-first CSS
-- **Ethers.js 6.x** - Ethereum library
 - **Lucide React** - Icon library
 - **Recharts** - Charting library
 - **React Router** - Client-side routing
 - **Supabase Client** - Authentication and database
 
 ### Backend
-- **Node.js 18+** - Runtime environment
-- **Express 4.x** - Web framework
-- **Ethers.js 6.x** - Blockchain interaction
+- **Spring Framework** - Web framework
+- **Web3J** - Blockchain interaction
 - **Pyth Hermes Client** - Price feed streaming
-- **Winston** - Logging
-- **Morgan** - HTTP request logging
 - **WebSocket (ws)** - Real-time communication
-- **Axios** - HTTP client
 - **dotenv** - Environment configuration
 
 ### Smart Contracts
@@ -294,8 +288,8 @@ npm install
 ### 3. Install Backend Dependencies
 
 ```bash
-cd backend
-npm install
+cd backend-springboot
+mvn clean install
 cd ..
 ```
 
@@ -307,62 +301,7 @@ npm install
 cd ..
 ```
 
-## ⚙️ Configuration
 
-### 1. Root Environment Variables
-
-Create a `.env` file in the root directory:
-
-```bash
-cp .env.example .env
-```
-
-Edit `.env` with your configuration:
-
-```env
-# Network Configuration
-SEPOLIA_RPC_URL=https://sepolia.infura.io/v3/YOUR_INFURA_PROJECT_ID
-SEPOLIA_WSS_URL=wss://sepolia.infura.io/ws/v3/YOUR_INFURA_PROJECT_ID
-PRIVATE_KEY=your_wallet_private_key_without_0x_prefix
-ETHERSCAN_API_KEY=your_etherscan_api_key
-
-# Chain Configuration
-CHAIN_ID=11155111
-
-# Pyth Network (Optional - defaults provided)
-HERMES_URL=https://hermes.pyth.network
-HERMES_WS_URL=wss://hermes-beta.pyth.network/ws
-BTC_PRICE_ID=0xe62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43
-ETH_PRICE_ID=0xff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace
-SOL_PRICE_ID=0xef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d
-
-# Bot Detection Parameters (Optional)
-BOT_SCORE_THRESHOLD=60
-REACTION_TIME_THRESHOLD=1
-```
-
-### 2. Backend Configuration
-
-The backend uses the root `.env` file. Ensure the contract address is updated in `backend/src/config/contract.json` after deployment.
-
-### 3. Frontend Configuration
-
-Create `frontend/.env`:
-
-```env
-# API Configuration
-VITE_API_URL=http://localhost:3001
-VITE_WS_URL=ws://localhost:3001
-
-# Blockchain Configuration
-VITE_CONTRACT_ADDRESS=your_deployed_contract_address
-VITE_CHAIN_ID=11155111
-VITE_RPC_URL=https://sepolia.infura.io/v3/YOUR_INFURA_PROJECT_ID
-
-# Supabase Configuration 
-VITE_SUPABASE_URL=[your_supabase_project_url](https://usdsediywkxbaebqxtkb.supabase.co)
-VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
-```
 
 ### Important Notes
 
@@ -390,8 +329,8 @@ After deployment:
 ### Step 2: Start the Backend Server
 
 ```bash
-cd backend
-npm start
+cd backend-speingboot
+mvn spring-boot:run
 ```
 
 The backend will start on `http://localhost:3001` and:
@@ -423,7 +362,7 @@ For development with auto-reload:
 
 **Backend:**
 ```bash
-cd backend
+cd backend-springboot
 npm run dev  # Uses nodemon for auto-restart
 ```
 
