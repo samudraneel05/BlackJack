@@ -310,7 +310,7 @@ cd ..
 - **Testnet Only**: Use Sepolia testnet for development
 - **RPC Limits**: Be aware of RPC provider rate limits
 
-## 🎮 Running the Application
+## Running the Application
 
 ### Step 1: Deploy Smart Contract (First Time Only)
 
